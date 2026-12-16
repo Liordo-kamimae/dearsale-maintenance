@@ -26,9 +26,14 @@ ul{margin:0;padding:0}
 .l-mainContent{min-width:0}
 .l-sidebar{min-width:0}
 .sale-mv-br{display:none}
+.st-searchBtn{display:none;width:2.5rem;height:2.5rem;align-items:center;justify-content:center;color:#25272a}
 @media (max-width:959px){
   .c-gnav-wrap{display:none}
-  .st-menuBtn{display:block}
+  /* スマホ: 左ハンバーガー / 中央ロゴ / 右 虫眼鏡（SALE LIST へ） */
+  .l-header__inner{display:grid;grid-template-columns:2.5rem 1fr 2.5rem;padding:0 .75rem}
+  .st-menuBtn{display:block;justify-self:start}
+  .st-searchBtn{display:flex;justify-self:end}
+  .l-header .c-headLogo{justify-self:center;text-align:center}
 }
 @media (max-width:560px){.sale-mv-br{display:inline}}
 .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
