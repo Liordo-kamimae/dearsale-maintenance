@@ -27,7 +27,7 @@ function write(string $out, string $path, string $html): void {
     file_put_contents($file, $html);
 }
 
-add_filter('sale_parallax_image_url', fn() => get_stylesheet_directory_uri() . '/assets/mv-sp/key-02.jpg');
+add_filter('sale_parallax_image_url', fn() => home_url('/wp-content/themes/swell_child/assets/parallax.jpg'));
 @mkdir($out, 0777, true);
 rrmdir($out);
 // 静的ファイル
@@ -35,6 +35,7 @@ rcopy(THEME_DIR . '/assets', $out . '/wp-content/themes/swell_child/assets');
 copy(THEME_DIR . '/style.css', $out . '/wp-content/themes/swell_child/style.css');
 copy(__DIR__ . '/static-search.js', $out . '/wp-content/themes/swell_child/static-search.js');
 copy(__DIR__ . '/static-base.css', $out . '/wp-content/themes/swell_child/static-base.css');
+copy(__DIR__ . '/static/parallax.jpg', $out . '/wp-content/themes/swell_child/assets/parallax.jpg');
 if (file_exists(__DIR__ . '/static/favicon.png')) copy(__DIR__ . '/static/favicon.png', $out . '/favicon.png');
 touch($out . '/.nojekyll');
 file_put_contents($out . '/CNAME', "dearsale.com\n");
