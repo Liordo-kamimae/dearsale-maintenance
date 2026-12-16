@@ -1,0 +1,6041 @@
+@charset "UTF-8";
+/*
+    Template: swell
+    Theme Name: SWELL CHILD
+    Theme URI: https://swell-theme.com/
+    Description: SWELLの子テーマ（セールカレンダー表示）
+    Version: 1.5.0
+    Author: LOOS WEB STUDIO
+    Author URI: https://loos-web-studio.com/
+
+    License: GNU General Public License
+    License URI: http://www.gnu.org/licenses/gpl.html
+*/
+
+/* ===== Sale Calendar blocks (scoped) ===== */
+:root {
+  --sale-button: var(--color_link, #477fa8);
+  --sale-font-en: "Jost", "Zen Kaku Gothic New", sans-serif;
+  --sale-font-jp: "Jost", "Zen Kaku Gothic New", sans-serif;
+  --swl-font_weight: 500;
+}
+
+.sale-cal,
+.sale-cal__sidebar {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Mock palette (single source for shared UI) */
+  --sale-ink: #25272a;
+  --sale-muted: color-mix(in srgb, #25272a 62%, #fff);
+  --sale-bg: #fff;
+  --sale-bg-alt: #f1f3f5;
+  /* ボタン・リンクの青は SWELL カスタマイザーの color_link（外観 → カスタマイズ → 色）で変える */
+  --sale-button: var(--color_link, #477fa8);
+  --sale-note: #df5757;
+  --sale-accent: #c5df55;
+  --sale-ticker-accent: #c5df55;
+  --sale-card-foot: #25272a;
+  --sale-ticker-bg: #25272a;
+  --sale-line: color-mix(in srgb, var(--sale-ink) 14%, transparent);
+  --sale-coral: var(--sale-note);
+  --sale-coral-deep: var(--sale-note);
+  --sale-sage: var(--sale-button);
+  --sale-sage-soft: color-mix(in srgb, var(--sale-button) 18%, #fff);
+  --sale-surface: var(--sale-bg-alt);
+  --sale-radius: 12px;
+  --sale-page-max: 1200px;
+  --sale-col-1: 980px;
+  --sale-col-main: 800px;
+  --sale-col-side: 280px;
+  color: var(--sale-ink);
+  padding-bottom: 2rem;
+}
+
+/*
+ * クラスのない <a>（エディタで入れた本文リンクなど）は、下の「リンクの基本」（青＋点線）に任せる。
+ * クラスのある <a>（ボタン・一覧・ナビなど）だけ、これまでどおり色を継承して下線なし。
+ * :where() で詳細度は従来（.sale-cal a）と同じ。
+ */
+.sale-cal a:where([class]) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sale-cal__hero {
+  display: grid;
+  gap: 0.65rem;
+  padding-bottom: 0.8rem;
+}
+
+.sale-cal__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  line-height: 1.25;
+}
+
+.sale-cal__lead {
+  margin: 0;
+  color: var(--sale-muted);
+  max-width: 36rem;
+  line-height: 1.7;
+}
+
+.sale-cal__lead strong,
+.sale-cal__lead b,
+.sale-cal__wide-card-summary strong,
+.sale-cal__wide-card-summary b {
+  color: var(--sale-ink);
+  font-weight: 700;
+}
+
+.sale-cal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 1.3rem;
+}
+
+.sale-cal__chips--tags {
+  margin-top: -0.6rem;
+}
+
+.sale-cal__chip {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--sale-line);
+  background: color-mix(in srgb, white 70%, transparent);
+  color: var(--sale-muted);
+  font-size: 0.9rem;
+}
+
+.sale-cal__chip.is-active {
+  background: var(--sale-ink);
+  border-color: var(--sale-ink);
+  color: #fff;
+}
+
+.sale-cal__section {
+  margin-top: 1.5rem;
+}
+
+.sale-cal__section-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+}
+
+.sale-cal__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.sale-cal__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem 1.05rem;
+  border-radius: var(--sale-radius);
+  background: var(--sale-surface);
+  border: 1px solid var(--sale-line);
+}
+
+.sale-cal__row-main {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.sale-cal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+}
+
+.sale-cal__muted {
+  color: var(--sale-muted);
+}
+
+.sale-cal__row-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sale-cal__text-link {
+  white-space: nowrap;
+}
+
+.sale-cal__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.45rem;
+  border-radius: 999px;
+  background: var(--sale-button);
+  color: #fff !important;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.sale-cal__button--ghost {
+  background: transparent;
+  color: var(--sale-ink) !important;
+  border: 1px solid var(--sale-line);
+}
+
+.sale-cal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.sale-cal__empty {
+  margin: 0;
+  padding: 1.1rem;
+  border-radius: var(--sale-radius);
+  border: 1px dashed var(--sale-line);
+  color: var(--sale-muted);
+  background: color-mix(in srgb, white 55%, transparent);
+}
+
+.sale-cal__error {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sale-coral) 14%, white);
+  color: var(--sale-coral-deep);
+  margin-bottom: 1rem;
+}
+
+/* ===== Site chrome ===== */
+
+.sale-cal__brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--sale-ink) !important;
+}
+
+.sale-cal__brand-logo,
+.l-header .c-headLogo__img.sale-cal__brand-logo,
+.l-fixHeader .c-headLogo__img.sale-cal__brand-logo {
+  display: block;
+  width: auto;
+  height: 1.75rem;
+  max-width: min(11rem, 52vw);
+}
+
+.l-header .c-headLogo.-img .c-headLogo__link,
+.l-fixHeader .c-headLogo.-img .c-headLogo__link {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.sale-cal__site-footer {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.sale-cal__footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  font-size: 0.9rem;
+}
+
+.sale-cal__footer-nav a {
+  color: var(--sale-coral-deep) !important;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+}
+
+.sale-cal__crumbs {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+}
+
+.sale-cal__crumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  color: var(--sale-muted);
+}
+
+.sale-cal__crumbs li:not(:last-child)::after {
+  content: "/";
+  margin-left: 0.35rem;
+  color: var(--sale-line);
+}
+
+.sale-cal__crumbs a {
+  color: var(--sale-button) !important;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.12em;
+}
+
+/* ===== Stores grid ===== */
+
+.sale-cal__entry {
+  line-height: 1.7;
+}
+
+.sale-cal__entry > .sale-cal__title,
+.sale-cal__entry .sale-cal__title {
+  margin-top: 0;
+}
+
+.sale-cal__entry .wp-block-heading {
+  line-height: 1.3;
+}
+
+.sale-cal__entry h2.wp-block-heading {
+  margin: 1.6rem 0 0.55rem;
+  font-size: 1.2rem;
+}
+
+.sale-cal__entry ul,
+.sale-cal__entry ol {
+  padding-left: 1.2rem;
+}
+
+.sale-cal__prose {
+  line-height: 1.9;
+  max-width: none;
+  font-size: 0.95rem;
+  color: var(--sale-ink);
+}
+
+.sale-cal__prose > :first-child {
+  margin-top: 0;
+}
+
+.sale-cal__prose h2 {
+  margin: 2.75rem 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--sale-ink);
+}
+
+.sale-cal__prose p {
+  margin: 0 0 1.25rem;
+}
+
+.sale-cal__prose ul,
+.sale-cal__prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.2rem;
+}
+
+.sale-cal__prose ul {
+  list-style: disc outside;
+}
+
+.sale-cal__prose ol {
+  list-style: decimal outside;
+}
+
+.sale-cal__prose li {
+  list-style: inherit;
+}
+
+.sale-cal__prose .sale-cal__actions {
+  margin-top: 2.75rem;
+}
+
+.sale-cal__cal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.sale-cal__cal-label {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  min-width: 7rem;
+  text-align: center;
+}
+
+.sale-cal__day-block {
+  margin-top: 1.25rem;
+}
+
+.sale-cal__day-title {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+}
+
+.sale-cal__form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 28rem;
+}
+
+.sale-cal__field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.sale-cal__field input,
+.sale-cal__field select,
+.sale-cal__field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--sale-line);
+  background: #fff;
+}
+
+.sale-cal__hp {
+  position: absolute;
+  left: -9999px;
+  height: 0;
+  overflow: hidden;
+}
+
+/*
+ * ヘッダー／サブ本文／フッター：同じコンテナ（最大1200・左右 1.5rem・中央）
+ * ロゴ左端とパンくず／本文左端を揃える
+ */
+.l-header .l-container,
+.l-fixHeader .l-container,
+.sale-cal-frame--2col.l-container,
+.sale-cal-frame--1col.l-container,
+.sale-cal--footer-wrap .sale-cal__site-footer {
+  width: 100%;
+  max-width: var(--container_size, 1200px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 1.5rem !important;
+  padding-right: 1.5rem !important;
+  box-sizing: border-box;
+}
+
+.sale-cal-frame--2col,
+.sale-cal-frame--1col {
+  padding-block: 2rem 3.5rem;
+  box-sizing: border-box;
+}
+
+/* 1カラム下層：トップ（.sale-cal__inner）と同じ本文幅に揃える */
+.sale-cal-frame--1col.l-container {
+  max-width: calc(var(--sale-col-1, 980px) + 3rem) !important;
+}
+
+/* SWELL の .l-article（max-width: --article_size = 900px）を打ち消す */
+.sale-cal-frame--1col > .l-mainContent {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* トップ以外の2カラム（メイン + 右サイドバー） */
+.sale-cal-frame--2col {
+  display: grid;
+  grid-template-columns: minmax(0, var(--sale-col-main, 800px)) minmax(240px, var(--sale-col-side, 300px));
+  justify-content: space-between;
+  column-gap: 2.75rem;
+  row-gap: 2.75rem;
+  align-items: start;
+}
+
+.sale-has-sidebar #content.l-content {
+  display: block;
+}
+
+.sale-cal-frame--2col > .l-mainContent,
+.sale-cal-frame--2col > .l-sidebar,
+.sale-cal-frame--2col > aside {
+  min-width: 0;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  float: none !important;
+}
+
+/* SWELL 本文内側パディングが二重にならないように */
+.sale-cal-frame--2col .l-mainContent__inner,
+.sale-cal-frame--1col .l-mainContent__inner,
+.sale-cal-frame--2col .sale-cal,
+.sale-cal-frame--1col .sale-cal {
+  max-width: none !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* ===== Shared: section heading ===== */
+.sale-cal__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin: 0 0 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sale-font-en, inherit);
+  font-size: clamp(1.9rem, 3.4vw, 2.55rem);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--sale-ink);
+}
+
+.sale-cal__heading::before,
+.sale-cal__heading::after {
+  content: none;
+}
+
+.sale-cal__heading-text {
+  line-height: 1.1;
+}
+
+/*
+ * 装飾矢印（左右で形が違う・モック準拠）
+ * 左: 水平バー＋左端から左上へ伸びる返し
+ * 右: 水平バー＋右端から左下へ伸びる返し
+ */
+.sale-cal__heading-deco {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+  width: clamp(2.9rem, 5.5vw, 4.1rem);
+  aspect-ratio: 64 / 40;
+  height: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M4 20H60M4 20L20 4' fill='none' stroke='%23000' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M4 20H60M4 20L20 4' fill='none' stroke='%23000' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.sale-cal__heading-deco::before {
+  content: none;
+}
+
+.sale-cal__heading-deco:last-child {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M4 20H60M60 20L44 36' fill='none' stroke='%23000' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M4 20H60M60 20L44 36' fill='none' stroke='%23000' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.sale-cal__heading-lead {
+  margin: 0 0 3.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 2;
+  color: var(--sale-ink);
+}
+
+/* ===== Shared: active-sale ticker (obi) ===== */
+.sale-cal__ticker {
+  --sale-ticker-fg: #fff;
+  --sale-ticker-accent: #c5df55;
+  background: var(--sale-ticker-bg, #25272a);
+  color: var(--sale-ticker-fg);
+  overflow: hidden;
+  width: 100%;
+  line-height: 1.2;
+}
+
+.sale-cal__ticker-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.sale-cal__ticker-track {
+  display: flex;
+  width: max-content;
+  animation: sale-cal-ticker 70s linear infinite;
+  will-change: transform;
+}
+
+.sale-cal__ticker:hover .sale-cal__ticker-track {
+  animation-play-state: paused;
+}
+
+.sale-cal__ticker-group {
+  display: flex;
+  align-items: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.sale-cal__ticker-item {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  min-height: 3.96rem;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.sale-cal__ticker-link {
+  display: flex;
+  align-items: center;
+  gap: 1.485rem;
+  padding: 0.765rem 2.385rem;
+  color: inherit !important;
+  text-decoration: none !important;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sale-cal__ticker-link:hover {
+  transform: scale(1.08);
+}
+
+.sale-cal__ticker-item + .sale-cal__ticker-item {
+  border-left: 0;
+}
+
+/* 区切り：全アイテム左に付与（ループ継ぎ目＝グループ境界も含む） */
+.sale-cal__ticker-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 1.8rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, #fff 80%, transparent);
+}
+
+.sale-cal__ticker-copy {
+  display: grid;
+  gap: 0.07rem;
+  min-width: 0;
+}
+
+.sale-cal__ticker-store {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.95;
+}
+
+.sale-cal__ticker-title {
+  font-size: 0.79rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.sale-cal__ticker-dates {
+  display: grid;
+  justify-items: stretch;
+  gap: 0.07rem;
+  color: var(--sale-ticker-accent);
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.83rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  flex: 0 0 auto;
+  min-width: 3.24em;
+}
+
+/* 上の日付＝左上、下の日付＝右下 */
+.sale-cal__ticker-date-start {
+  justify-self: start;
+  text-align: left;
+}
+
+.sale-cal__ticker-date-end {
+  justify-self: end;
+  text-align: right;
+}
+
+@keyframes sale-cal-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-cal__ticker-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sale-cal__ticker-group[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+.sale-cal__search {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.sale-cal__search-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--sale-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Primary button color → mock blue */
+.sale-cal__button:not(.sale-cal__button--ghost) {
+  background: var(--sale-button);
+  border-color: var(--sale-button);
+  color: #fff;
+}
+
+.sale-cal__button:not(.sale-cal__button--ghost):hover {
+  filter: brightness(1.05);
+}
+
+@media (max-width: 720px) {
+  .sale-cal__row {
+    flex-direction: column;
+  }
+}
+
+/* ===== Full-width bleed (背景は画面端まで) ===== */
+body.home,
+body.home #body_wrap,
+body.home .l-container,
+body.home .l-content,
+body.error404,
+body.error404 #body_wrap,
+body.error404 .l-container,
+body.error404 .l-content {
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.sale-cal__bleed {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+
+/* ティッカーは常にビューポート全幅（親幅に引きずられない） */
+.sale-cal__ticker.sale-cal__bleed,
+.sale-cal__ticker {
+  display: block;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  position: relative;
+  left: auto;
+  right: auto;
+  box-sizing: border-box;
+}
+
+.sale-cal__inner {
+  width: min(var(--sale-col-1, 980px), calc(100% - 3.5rem));
+  margin-inline: auto;
+}
+
+/* ===== Home / 404 full-bleed bands ===== */
+body.home .l-content.sale-cal-frame--home,
+body.home .sale-cal-frame--home .l-mainContent,
+body.home .sale-cal-frame--home .l-mainContent__inner,
+body.home .sale-cal-frame--home .sale-cal,
+body.error404 .l-content.sale-cal-frame--home,
+body.error404 .sale-cal-frame--home .l-mainContent,
+body.error404 .sale-cal-frame--home .l-mainContent__inner,
+body.error404 .sale-cal-frame--home .sale-cal {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  float: none !important;
+}
+
+.sale-cal__404-actions {
+  justify-content: center;
+  margin-top: 2.75rem;
+}
+
+.sale-cal-frame--home {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.sale-cal-frame--home .l-mainContent__inner,
+.sale-cal-frame--home .sale-cal {
+  max-width: none;
+  width: 100%;
+  padding-bottom: 0;
+  overflow: visible;
+}
+
+.sale-cal__band {
+  padding: 7.5rem 0;
+}
+
+.sale-cal__band--white {
+  background: #fff;
+  color: var(--sale-ink);
+}
+
+.sale-cal__band--alt {
+  background: var(--sale-bg-alt, #f1f3f5);
+  color: var(--sale-ink);
+}
+
+/* VIEW ALL SALES 共通CTA（トップ／ストア／パネル） */
+.sale-cal__more-cta {
+  display: flex;
+  justify-content: center;
+  margin: 3.25rem 0 0;
+}
+
+.sale-cal__more-cta--band {
+  margin: 5rem auto 0;
+}
+
+.sale-cal__more-cta .sale-cal__button {
+  position: relative;
+  border-radius: 8px;
+  min-width: 15rem;
+  justify-content: center;
+  padding: 1.05rem 2.4rem 1.05rem 2.4rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.sale-cal__more-cta-label {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.sale-cal__more-cta-chevron {
+  position: absolute;
+  right: 1.15rem;
+  top: 50%;
+  transform: translateY(calc(-50% - 0.12em));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sale-cal__button--muted {
+  background: #8a8684 !important;
+  border-color: #8a8684 !important;
+  color: #fff !important;
+  border-radius: 4px;
+}
+
+/* OPEN NOW cards（モック寄せ：斜線ピッチ／太さ・角丸・中央吹き出し） */
+.sale-cal__open-now > .sale-cal__heading-lead {
+  margin-bottom: 5rem;
+}
+
+.sale-cal__open-now-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.75rem 1.35rem;
+}
+
+.sale-cal__open-now-empty {
+  border: 1px dashed color-mix(in srgb, #fff 35%, transparent);
+  border-radius: 12px;
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.sale-cal__band .sale-cal__open-now-empty {
+  border-color: var(--sale-line);
+}
+
+.sale-cal__open-card {
+  position: relative;
+}
+
+.sale-cal__open-card-link {
+  --sale-open-stripe: var(--sale-bg-alt);
+  --sale-open-radius: 2rem;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  position: relative;
+  height: 100%;
+  min-height: 14.25rem;
+  border: 4px solid var(--sale-ink);
+  border-radius: 0 var(--sale-open-radius) 0 var(--sale-open-radius);
+  overflow: hidden;
+  /* 下地はフッター色（左下カーブで白が覗かないように） */
+  background: var(--sale-card-foot, #25272a);
+  color: var(--sale-ink) !important;
+  text-decoration: none !important;
+  transition: transform 0.2s ease;
+}
+
+.sale-cal__open-card-link:hover {
+  transform: translateY(-2px);
+}
+
+.sale-cal__open-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 2.3rem 1.5rem 1.25rem;
+  text-align: center;
+  /* 斜線は上エリアのみ（ストア wide-card と同じピッチ） */
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-open-stripe) 0 14px,
+    #fff 14px 36px
+  );
+}
+
+.sale-cal__open-card-title {
+  font-family: var(--sale-font-jp, inherit);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sale-cal__open-card-range {
+  font-family: var(--sale-font-en, inherit);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sale-cal__open-card-store {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 3.1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0;
+  background: transparent;
+  color: #fff !important;
+  text-align: center;
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* 終了までの吹き出し（PNG・カード右上） */
+.sale-cal__bubble {
+  position: absolute;
+  top: -3.25rem;
+  right: -0.45rem;
+  left: auto;
+  z-index: 2;
+  width: 5.7rem;
+  aspect-ratio: 204 / 187;
+  height: auto;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  padding: 0.18rem 0.45rem 0.55rem;
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 1.15;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--sale-ink);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  transform: none;
+}
+
+.sale-cal__bubble::after {
+  content: none;
+}
+
+.sale-cal__bubble-line {
+  display: block;
+}
+
+.sale-cal__bubble-line--em {
+  margin-top: 0.05rem;
+  font-size: 1.12rem;
+}
+
+.sale-cal__bubble--note {
+  background-image: url("assets/end-bubble-note.png");
+  color: #fff;
+}
+
+.sale-cal__bubble--accent {
+  background-image: url("assets/end-bubble-accent.png");
+  color: #25272a;
+}
+
+.sale-cal__bubble--soft {
+  background-image: url("assets/end-bubble-soft.png");
+  color: #25272a;
+}
+
+/* UP COMING（1行横並び） */
+
+.sale-cal__date-dow {
+  font: inherit;
+}
+
+.sale-cal__upcoming-panel .sale-cal__rows-chevron {
+  color: var(--sale-button);
+}
+
+/* SHOP LIST */
+.sale-cal__shop-list-grid {
+  display: grid;
+  gap: 2.75rem 3rem;
+}
+
+.sale-cal__shop-list-row {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.sale-cal__shop-list-cat {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--sale-ticker-accent);
+}
+
+.sale-cal__shop-list-cat-ja {
+  color: var(--sale-muted);
+  font-family: var(--sale-font-jp, inherit);
+  font-size: 0.85em;
+  letter-spacing: 0.02em;
+}
+
+.sale-cal__shop-list-names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+
+.sale-cal__shop-list-names a {
+  color: var(--sale-ink) !important;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--sale-ink) 35%, transparent);
+  text-underline-offset: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sale-cal__shop-list-names a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Parallax band */
+.sale-cal__parallax {
+  min-height: clamp(220px, 26vw, 340px);
+  margin-top: 0;
+  margin-bottom: 0;
+  background-color: var(--sale-bg-alt);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* SEARCH / INFO */
+.sale-cal__home-search-form {
+  display: flex;
+  gap: 1.15rem;
+  align-items: stretch;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.sale-cal__home-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.95rem 1.1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  background: #fff;
+  color: var(--sale-ink);
+}
+
+.sale-cal__home-search-form .sale-cal__button--muted {
+  min-width: 5rem;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--sale-muted) !important;
+  border-color: var(--sale-muted) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.sale-cal__home-search-more,
+.sale-cal__home-info-more {
+  margin: 1.85rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.sale-cal__home-search-more a,
+.sale-cal__home-info-more a {
+  color: var(--sale-ink) !important;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}
+
+.sale-cal__home-search-more a:hover,
+.sale-cal__home-info-more a:hover {
+  text-decoration-color: currentColor;
+}
+
+.sale-cal__home-info .sale-cal__heading {
+  margin-bottom: 3rem;
+}
+
+.sale-cal__home-info-box {
+  max-width: 46rem;
+  margin-inline: auto;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sale-bg-alt, #f1f3f5);
+  color: var(--sale-ink);
+}
+
+/* ストア OTHER SALE：INFO と同じ箱・区切り／行は店「セール」＋日付＋> */
+.sale-cal__other-sale-box {
+  max-width: none;
+  margin-inline: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sale-bg-alt, #f1f3f5);
+  color: var(--sale-ink);
+}
+
+.sale-cal__other-sale-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sale-cal__other-sale-list li + li {
+  border-top: 4px solid #fff;
+}
+
+.sale-cal__other-sale-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.65rem 1.65rem;
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+/* ホバー：背景（--sale-bg-alt）の箱に白い縞（縞の角度・幅は他の行リストと同じ） */
+.sale-cal__other-sale-link:hover {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #fff 0 14px,
+    var(--sale-bg-alt) 14px 36px
+  );
+}
+
+.sale-cal__other-sale-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sale-cal__other-sale-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  flex: 0 0 auto;
+}
+
+.sale-cal__other-sale-date {
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sale-cal__other-sale-count {
+  font-family: var(--sale-font-jp, inherit);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--sale-note, #df5757);
+}
+
+/* PAST SALE と同じ >（色・サイズは .sale-cal__rows-chevron） */
+.sale-cal__other-sale-link .sale-cal__rows-chevron {
+  color: inherit;
+}
+
+.sale-cal__other-sale-empty {
+  margin: 0;
+  padding: 1.65rem 1.1rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.sale-cal__home-info-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sale-cal__home-info-list li + li {
+  border-top: 4px solid #fff;
+}
+
+.sale-cal__home-info-list a {
+  display: grid;
+  grid-template-columns: 10.25rem minmax(0, 22rem);
+  justify-content: center;
+  column-gap: 0.4rem;
+  align-items: baseline;
+  padding: 1.65rem 1.1rem;
+  color: inherit !important;
+  font-size: 1rem;
+  text-decoration: none !important;
+  text-align: left;
+}
+
+/* ホバー：背景（--sale-bg-alt）の箱に白い縞（OTHER SALE と同じ） */
+.sale-cal__home-info-list a:hover {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #fff 0 14px,
+    var(--sale-bg-alt) 14px 36px
+  );
+}
+
+.sale-cal__home-info-date,
+.sale-cal__home-info-label {
+  justify-self: start;
+  text-align: left;
+}
+
+.sale-cal__home-info-label {
+  font-weight: 600;
+}
+
+.sale-cal__home-info-date {
+  font-family: var(--sale-font-en, inherit);
+  font-weight: 700;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--sale-accent);
+}
+
+/* スマホ：日付（曜日はこの em 指定なので一緒に小さくなる）を少し小さく */
+@media (max-width: 560px) {
+  .sale-cal__home-info-date {
+    font-size: 0.85rem;
+  }
+}
+
+.sale-cal__home-info-dow,
+.sale-cal__ticker-dow {
+  display: inline-block;
+  font-size: 0.68em;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  margin-left: 0.12em;
+  vertical-align: baseline;
+}
+
+/* ===== Sub page (2カラム下層: 店舗ページ等) ===== */
+.sale-cal-frame--2col .sale-cal__crumbs {
+  margin-bottom: 2rem;
+}
+
+#content.l-content:has(> .sale-cal__ticker:first-child) {
+  padding-top: 0;
+}
+
+#content.l-content:has(.sale-cal-frame) {
+  margin-bottom: 0;
+}
+
+.sale-cal-frame--2col {
+  padding-block: 2.75rem 6.5rem;
+}
+
+.sale-cal__store-top {
+  margin-bottom: 3rem;
+}
+
+.sale-cal__store-h1 {
+  display: block;
+  margin: 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--sale-ink);
+}
+
+.sale-cal__store-h1::before {
+  content: none;
+}
+
+.sale-cal__h1-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.4rem 0 2.5rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--sale-muted);
+  letter-spacing: 0.02em;
+}
+
+.sale-cal__hero > .sale-cal__h1-meta {
+  margin: 0.15rem 0 0;
+}
+
+.sale-cal__h1-updated {
+  margin: 0;
+}
+
+.sale-cal__h1-pr {
+  flex-shrink: 0;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--sale-muted);
+}
+
+.sale-cal__page-lead {
+  margin: 0 0 2.75rem;
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--sale-ink);
+  max-width: none;
+}
+
+.sale-cal__store-h1 + .sale-cal__page-lead {
+  margin-top: 0.75rem;
+}
+
+.sale-cal__page-lead strong,
+.sale-cal__page-lead b {
+  color: var(--sale-ink);
+  font-weight: 700;
+}
+
+.sale-cal__store-top + .sale-cal__chips {
+  margin-top: 0;
+  margin-bottom: 3.5rem;
+}
+
+.sale-cal__chips + .sale-cal__sub-section,
+.sale-cal__store-top + .sale-cal__sub-section,
+.sale-cal__store-top + .sale-cal__list-layout {
+  margin-top: 0;
+}
+
+/* SALE LIST：左フィルタ / 右結果 */
+.sale-cal__list-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: 2.5rem 2.75rem;
+  align-items: start;
+}
+
+.sale-cal__list-aside {
+  position: static;
+}
+
+.sale-cal__list-filters {
+  display: grid;
+  gap: 1.75rem;
+  padding: 1.35rem 1.25rem;
+  border-radius: 8px;
+  background: var(--sale-bg-alt, #f1f3f5);
+}
+
+.sale-cal__list-filter-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.sale-cal__list-filter-legend {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sale-ink);
+}
+
+.sale-cal__list-filter-note {
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--sale-muted);
+}
+
+.sale-cal__list-filter-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sale-ink);
+  cursor: pointer;
+}
+
+.sale-cal__list-filter-option input {
+  margin: 0.2rem 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--sale-button, #477fa8);
+}
+
+.sale-cal__list-filter-select {
+  flex: none;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  font-size: 0.82rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2325272a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  background-size: 0.75rem auto;
+}
+
+.sale-cal__list-filters .sale-cal__search-input[type="date"] {
+  font-size: 0.82rem;
+}
+
+.sale-cal__list-filters .sale-cal__search-input::placeholder {
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+.sale-cal__list-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sale-cal__list-filter-tag {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.sale-cal__list-filter-tag input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.sale-cal__list-filter-tag span {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--sale-button, #477fa8);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sale-button, #477fa8);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sale-cal__list-filter-tag input:checked + span {
+  background: var(--sale-button, #477fa8);
+  color: #fff;
+}
+
+.sale-cal__list-filter-tag input:focus-visible + span {
+  outline: 2px solid var(--sale-button, #477fa8);
+  outline-offset: 2px;
+}
+
+.sale-cal__list-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+}
+
+.sale-cal__list-filter-actions .sale-cal__text-link {
+  font-size: 0.78rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.sale-cal__list-results {
+  min-width: 0;
+}
+
+.sale-cal__list-results > .sale-cal__sub-section:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .sale-cal__list-layout {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .sale-cal__list-aside {
+    position: static;
+  }
+}
+
+.sale-cal__store-free {
+  margin-top: 2.75rem;
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--sale-ink);
+}
+
+.sale-cal__store-free p {
+  margin: 0 0 1.5rem;
+}
+
+.sale-cal__store-free > :last-child {
+  margin-bottom: 0;
+}
+
+.sale-cal__sub-section {
+  margin-bottom: 6rem;
+}
+
+.sale-cal__sub-head {
+  margin-bottom: 2.75rem;
+}
+
+.sale-cal__sub-title {
+  /* 矢印の幅（高さは幅 × 40/64）。2行になっても矢印は1行目の高さに揃える */
+  --sale-sub-arrow-w: clamp(1.25rem, 2.2vw, 1.6rem);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--sale-ink);
+}
+
+/* TOP見出しと同じ左矢印（右側は付けない・下層は小さめ・線はやや太め） */
+.sale-cal__sub-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--sale-sub-arrow-w);
+  margin-top: calc((1.2em - var(--sale-sub-arrow-w) * 0.625) / 2);
+  aspect-ratio: 64 / 40;
+  height: auto;
+  border: 0;
+  transform: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M4 20H60M4 20L20 4' fill='none' stroke='%23000' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M4 20H60M4 20L20 4' fill='none' stroke='%23000' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.sale-cal__sub-title::after {
+  content: none;
+}
+
+.sale-cal__sub-lead {
+  margin: 1.15rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  font-weight: 500;
+  color: var(--sale-muted);
+}
+
+.sale-cal__sub-note {
+  margin: 1.5rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--sale-muted);
+}
+
+/* 横長の開催中カード（ストア OPEN NOW） */
+.sale-cal__wide-list {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.sale-cal__wide-card {
+  --sale-open-stripe: var(--sale-bg-alt);
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 2.5rem 2.5rem;
+  border: 5px solid var(--sale-ink);
+  border-radius: 0 2rem 0 2rem;
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-open-stripe) 0 14px,
+    #fff 14px 36px
+  );
+}
+
+.sale-cal__wide-card .sale-cal__bubble {
+  top: -3.1rem;
+  left: auto;
+  right: 1.3rem;
+  width: 6.4rem;
+  transform: rotate(5deg);
+  font-size: 0.82rem;
+}
+
+.sale-cal__wide-card .sale-cal__bubble-line--em {
+  font-size: 1.28rem;
+}
+
+.sale-cal__wide-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-right: 1.25rem;
+}
+
+.sale-cal__wide-card-top,
+.sale-cal__wide-card-bottom {
+  display: grid;
+}
+
+/* 上段のみ：セール名を狭めて日付と離す */
+.sale-cal__wide-card-top {
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 1.05fr);
+  gap: 1.25rem 2.5rem;
+  align-items: start;
+}
+
+/*
+ * 下段：flex。
+ * 紹介文が短い → 上揃え（ボタンの方が高いときに文が下へ落ちない）
+ * 紹介文が長い → margin-top:auto でボタンだけ下へ
+ */
+.sale-cal__wide-card-bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1.75rem;
+}
+
+.sale-cal__wide-card-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  min-width: 0;
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--sale-ink);
+}
+
+.sale-cal__wide-card-title strong {
+  font-weight: 800;
+}
+
+.sale-cal__wide-card-title::before,
+.sale-cal__wide-card-title::after {
+  content: none;
+}
+
+.sale-cal__wide-card-summary {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 1.5rem;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--sale-muted);
+}
+
+.sale-cal__wide-card-summary::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--sale-ink);
+}
+
+.sale-cal__wide-card-dates {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 0 auto;
+  padding-top: 0.35rem;
+  font-family: var(--sale-font-en, inherit);
+  font-size: clamp(1.15rem, 2.2vw, 1.9rem);
+  font-style: italic;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--sale-ink);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.sale-cal__wide-card-start,
+.sale-cal__wide-card-end {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+/* 2段目を右にずらす（添付モック） */
+.sale-cal__wide-card-end {
+  padding-left: 2.6rem;
+}
+
+.sale-cal__wide-card-num {
+  font: inherit;
+  font-style: italic;
+}
+
+.sale-cal__wide-card-dow {
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.72em;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--sale-ink);
+}
+
+/* セール詳細の状態カード: 期間を右詰め（開始日は年付き） */
+.sale-cal__wide-card--sale .sale-cal__wide-card-dates {
+  align-items: flex-end;
+}
+
+.sale-cal__wide-card--sale .sale-cal__wide-card-end {
+  padding-left: 0;
+}
+
+/* 横矢印（左に下がりフック） */
+.sale-cal__wide-card-arrow {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 0.72rem;
+  align-self: center;
+  margin-right: 0.1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16'%3E%3Cpath d='M3 3v5.5h18.5M17 4.5L22.5 8.5 17 12.5' fill='none' stroke='%23477fa8' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.sale-cal__wide-card-bottom .sale-cal__button--sm {
+  flex: 0 0 auto;
+  margin-top: auto;
+  margin-bottom: 0.75rem;
+  border-radius: 4px;
+}
+
+.sale-cal__button--sm {
+  flex: 0 0 auto;
+  padding: 0.75rem 1.35rem;
+  white-space: nowrap;
+}
+
+/* 行リスト（共通） */
+.sale-cal__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* PAST SALE など旧コンパクト行 */
+.sale-cal__rows--box {
+  padding: 0.55rem 1.85rem;
+  border-radius: 16px;
+  background: var(--sale-bg-alt);
+}
+
+.sale-cal__rows--lines {
+  border-top: 1px solid var(--sale-line);
+}
+
+/* SHOPS 一覧：ストア名／カテゴリ／タグを左詰め */
+.sale-cal__store-rows-link {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.sale-cal__store-rows-main {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* 左：カテゴリ名（上）とショップ名（下）／右：タグ（右寄せ） */
+.sale-cal__store-rows-title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.sale-cal__store-rows-name {
+  font-size: 1.12em;
+  font-weight: 700;
+  color: var(--sale-ink);
+}
+
+.sale-cal__store-rows-cat,
+.sale-cal__store-rows-tags {
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--sale-muted);
+}
+
+.sale-cal__store-rows-cat {
+  font-size: 0.75em;
+}
+
+.sale-cal__store-rows-tags {
+  flex: 0 1 auto;
+  max-width: 55%;
+  text-align: right;
+}
+
+.sale-cal__store-rows-link .sale-cal__rows-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sale-cal__rows-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 1.25rem 1.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--sale-ink) 12%, transparent);
+  color: var(--sale-ink) !important;
+  text-decoration: none !important;
+}
+
+.sale-cal__rows--box li:last-child .sale-cal__rows-link {
+  border-bottom: 0;
+}
+
+.sale-cal__rows--lines .sale-cal__rows-link {
+  border-bottom-color: var(--sale-line);
+}
+
+/* PAST SALE などの行リスト：ホバーでセールカードと同じ縞を背景に */
+.sale-cal__rows--lines .sale-cal__rows-link {
+  --sale-open-stripe: var(--sale-bg-alt);
+}
+
+.sale-cal__rows--lines .sale-cal__rows-link:hover {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-open-stripe) 0 14px,
+    #fff 14px 36px
+  );
+}
+
+.sale-cal__rows-icon {
+  flex: 0 0 4.25rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--sale-line);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.sale-cal__rows-icon img {
+  max-width: 85%;
+  max-height: 80%;
+  object-fit: contain;
+}
+
+.sale-cal__rows-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sale-cal__rows-date {
+  flex: 0 0 auto;
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sale-cal__rows-count {
+  flex: 0 0 auto;
+  min-width: 4.2rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sale-note);
+}
+
+.sale-cal__rows-chevron {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 0.2rem;
+}
+
+.sale-cal__rows--empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--sale-muted);
+  font-size: 0.9rem;
+}
+
+.sale-cal__rows--empty p {
+  margin: 0;
+}
+
+/* 1行横並び（トップ UP COMING 正本） */
+.sale-cal__rows--line.sale-cal__rows--surface-white {
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.35rem 2rem;
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-page {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  border-top: 1px solid var(--sale-line);
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-alt.sale-cal__rows--empty {
+  border-radius: 8px;
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-alt {
+  /* OTHER SALE（.sale-cal__other-sale-box）と同じ箱 */
+  background: var(--sale-bg-alt, #f1f3f5);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.sale-cal__rows--line > li + li .sale-cal__rows-link--line {
+  border-top: 2px solid var(--sale-bg-alt);
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-white > li + li .sale-cal__rows-link--line {
+  border-top-color: var(--sale-bg-alt);
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-alt > li + li .sale-cal__rows-link--line {
+  border-top: 4px solid #fff;
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-page > li + li .sale-cal__rows-link--line {
+  border-top-color: var(--sale-line);
+  border-top-width: 1px;
+}
+
+.sale-cal__rows-link--line {
+  gap: 1.25rem;
+  padding: 1.65rem 1.65rem;
+  border-bottom: 0;
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-white .sale-cal__rows-link--line {
+  padding: 1.55rem 0.75rem;
+  gap: 1.75rem;
+}
+
+/*
+ * UP COMING：ホバーでセールカードと同じグレーの縞。
+ * 箱（ul）に余白があるので、行（li）の裏に疑似要素を敷いて箱の端から端まで縞にする（はみ出しは ul の overflow で切る）
+ */
+.sale-cal__upcoming-panel .sale-cal__rows--line {
+  overflow: hidden;
+}
+
+.sale-cal__upcoming-panel .sale-cal__rows--line > li {
+  position: relative;
+  isolation: isolate;
+}
+
+.sale-cal__upcoming-panel .sale-cal__rows--line > li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: -100vw;
+  right: -100vw;
+  opacity: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-bg-alt) 0 14px,
+    #fff 14px 36px
+  );
+}
+
+.sale-cal__upcoming-panel .sale-cal__rows--line > li:first-child::before {
+  top: -2rem;
+}
+
+.sale-cal__upcoming-panel .sale-cal__rows--line > li:last-child::before {
+  bottom: -2rem;
+}
+
+.sale-cal__upcoming-panel .sale-cal__rows--line > li:hover::before {
+  opacity: 1;
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-page .sale-cal__rows-link--line {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+  border-bottom: 1px solid var(--sale-line);
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-page > li:last-child .sale-cal__rows-link--line {
+  border-bottom: 0;
+}
+
+.sale-cal__rows--line .sale-cal__rows-icon {
+  flex: 0 0 3.6rem;
+  width: 3.6rem;
+  height: 2rem;
+  border-radius: 2px;
+  border: 0;
+  background: #d9d3cd;
+  font-size: 0.8rem;
+  color: #fff;
+}
+
+.sale-cal__rows--line .sale-cal__rows-icon img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  background: #fff;
+}
+
+.sale-cal__rows-main--line {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem 1.75rem;
+  font-size: 0.95rem;
+}
+
+.sale-cal__rows-main--line .sale-cal__rows-store {
+  flex: 0 0 9rem;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--sale-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sale-cal__rows-main--line .sale-cal__rows-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sale-cal__rows-main--line .sale-cal__rows-range {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--sale-font-en, inherit);
+  font-size: inherit;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--sale-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sale-cal__rows-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex: 0 0 auto;
+}
+
+.sale-cal__rows--line .sale-cal__rows-count {
+  min-width: 4rem;
+  text-align: right;
+  font-family: var(--sale-font-jp, inherit);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-style: normal;
+  color: var(--sale-note, #df5757);
+}
+
+.sale-cal__rows--line .sale-cal__rows-chevron {
+  color: inherit;
+}
+
+.sale-cal__rows--line.sale-cal__rows--surface-white .sale-cal__rows-chevron {
+  color: var(--sale-button);
+}
+
+.sale-cal__rows--line.sale-cal__rows--empty {
+  padding: 1.65rem 1.1rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--sale-ink);
+}
+
+.sale-cal__sub-photo {
+  height: 280px;
+  margin-bottom: 4.25rem;
+  border-radius: 4px;
+  background: var(--sale-bg-alt) center / cover no-repeat;
+}
+
+/* Sidebar */
+.sale-cal__sidebar {
+  display: grid;
+  align-content: start;
+  gap: 3rem;
+  padding: 0;
+  background: none;
+}
+
+.sale-cal__ad-slot {
+  display: block;
+  text-align: center;
+}
+
+/* サイド見出し：TOPと同じ両側矢印（サイズだけ縮小・イタリックなし） */
+.sale-cal__heading--side,
+.sale-cal__side-block > .sale-cal__heading,
+.sale-cal__side-block > .sale-cal__sub-title {
+  font-size: clamp(0.88rem, 1.2vw, 1rem);
+  font-style: normal;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.sale-cal__heading--side .sale-cal__heading-deco,
+.sale-cal__side-block > .sale-cal__heading .sale-cal__heading-deco {
+  width: clamp(1.05rem, 1.7vw, 1.35rem);
+}
+
+.sale-cal__side-list,
+.sale-cal__side-ranked {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sale-cal__side-list {
+  border-top: 1px solid var(--sale-line);
+}
+
+.sale-cal__side-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.05rem 1rem;
+  border-bottom: 1px solid var(--sale-line);
+  color: var(--sale-ink) !important;
+  text-decoration: none !important;
+}
+
+.sale-cal__side-line {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.sale-cal__side-urgency {
+  display: inline;
+  margin-left: 0.2em;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sale-cal__side-urgency--soon {
+  color: var(--sale-button);
+}
+
+.sale-cal__side-urgency--urgent {
+  color: var(--sale-note) !important;
+}
+
+.sale-cal__side-list a {
+  --sale-open-stripe: var(--sale-bg-alt);
+}
+
+/* ホバー：PAST SALE などの行リストと同じ縞 */
+.sale-cal__side-list a:hover {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-open-stripe) 0 14px,
+    #fff 14px 36px
+  );
+}
+
+.sale-cal__side-list .sale-cal__rows-chevron {
+  color: var(--sale-muted);
+}
+
+.sale-cal__side-more {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.sale-cal__side-more a {
+  color: var(--sale-button) !important;
+  text-decoration: underline dotted !important;
+  text-underline-offset: 0.2em;
+}
+
+.sale-cal__side-block--boxed {
+  position: relative;
+  margin-top: 1rem;
+  padding: 2.4rem 1.5rem 1.5rem;
+  border: 1.5px solid var(--sale-ink);
+  border-radius: 8px;
+}
+
+.sale-cal__side-block--boxed .sale-cal__side-title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0.45rem 2rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sale-ink);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sale-cal__side-block--boxed .sale-cal__side-title::before,
+.sale-cal__side-block--boxed .sale-cal__side-title::after {
+  content: none;
+}
+
+.sale-cal__side-ranked a {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.1rem;
+  padding: 0.45rem 0;
+  color: var(--sale-ink) !important;
+  font-size: 0.88rem;
+  text-decoration: none !important;
+}
+
+.sale-cal__side-ranked .sale-cal__side-name {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.sale-cal__side-onsale {
+  align-self: center;
+  margin-left: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.4rem 0.12rem;
+  border: 1px solid var(--sale-accent);
+  border-radius: 4px;
+  background: none;
+  color: var(--sale-accent);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  
+
+  .sale-cal__wide-card-body {
+    padding-right: 0.5rem;
+  }
+
+  .sale-cal__wide-card-top {
+    grid-template-columns: 1fr;
+  }
+
+  .sale-cal__wide-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sale-cal__wide-card-dates {
+    margin-left: 0;
+    white-space: normal;
+  }
+
+  .sale-cal__wide-card-bottom .sale-cal__button {
+    justify-content: center;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+
+  
+
+  
+
+  .sale-cal__sub-photo {
+    height: 180px;
+  }
+}
+
+/* Footer */
+.sale-cal--footer-wrap {
+  background: #25272a;
+  color: #fff;
+  padding: 2rem 0 1.75rem;
+}
+
+.sale-cal--footer-wrap .sale-cal__site-footer {
+  width: auto;
+  margin: 0 auto;
+  border: 0;
+  gap: 0.85rem;
+}
+
+.sale-cal__site-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
+  align-items: flex-start;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border: 0;
+}
+
+.sale-cal__site-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.sale-cal__site-footer-logo img {
+  display: block;
+  width: auto;
+  height: 2rem;
+  /* 暗いフッター帯では、ロゴ（濃色＋ライム）を白一色にする */
+  filter: brightness(0) invert(1);
+}
+
+.sale-cal__site-footer-lead {
+  margin: 0;
+}
+
+.sale-cal__site-footer-copy {
+  margin: 0;
+  letter-spacing: 0.08em;
+  color: #fff;
+  font-weight: 700;
+}
+
+.sale-cal__site-footer-lead {
+  color: color-mix(in srgb, #fff 75%, transparent);
+}
+
+.sale-cal__site-footer-lead,
+.sale-cal__site-footer-copy {
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+/* リード文だけ少し小さく・行間も詰める */
+.sale-cal__site-footer-lead {
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.sale-cal--footer-wrap .sale-cal__footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sale-cal--footer-wrap .sale-cal__footer-nav a {
+  color: #fff !important;
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none !important;
+}
+
+.sale-cal__ticker {
+  z-index: 2;
+}
+
+/* SWELL MV title */
+.p-mainVisual__slideTitle {
+  margin: 0; /* h1 になっても div のときと同じ余白 */
+  font-family: var(--sale-font-en) !important;
+  font-size: clamp(1.8rem, 4vw, 3rem) !important;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-style: italic;
+  /* アクセントカラーを少し透過（リード文の白は SWELL の設定のまま） */
+  color: color-mix(in srgb, var(--sale-accent, #c5df55) 60%, transparent) !important;
+}
+
+.p-mainVisual__slideText {
+  font-family: var(--sale-font-en) !important;
+  font-size: clamp(0.85rem, 1.5vw, 1rem) !important;
+  opacity: 0.9;
+}
+
+/* トップ FV の背景動画（画像と同じく枠いっぱいにカバー） */
+.sale-mv-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* トップ FV：スマホ（560px 以下）は動画をやめ、静止画 5 枚のスライドショー（CSS のみ・1 枚 5 秒・クロスフェード 1 秒） */
+.sale-mv-slides {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .sale-mv-video {
+    display: none;
+  }
+
+  .sale-mv-slides {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .sale-mv-slides img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: sale-mv-slide 25s infinite;
+  }
+
+  /* 1 枚目は最初から表示されるよう、1 秒ぶん進めて開始 */
+  .sale-mv-slides img:nth-child(1) { animation-delay: -1s; }
+  .sale-mv-slides img:nth-child(2) { animation-delay: 4s; }
+  .sale-mv-slides img:nth-child(3) { animation-delay: 9s; }
+  .sale-mv-slides img:nth-child(4) { animation-delay: 14s; }
+  .sale-mv-slides img:nth-child(5) { animation-delay: 19s; }
+}
+
+@keyframes sale-mv-slide {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  20% { opacity: 1; }
+  24% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* 視差を減らす設定：スライドは動かさず 1 枚目だけ表示 */
+@media (max-width: 560px) and (prefers-reduced-motion: reduce) {
+  .sale-mv-slides img {
+    animation: none;
+  }
+
+  .sale-mv-slides img:first-child {
+    opacity: 1;
+  }
+}
+
+.sale-mv-br {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .sale-mv-br {
+    display: inline;
+  }
+}
+
+/* ===== Responsive: tablet / phone ===== */
+@media (max-width: 900px) {
+  
+
+  
+
+  .sale-cal-frame--2col,
+  .sale-cal-frame--1col {
+    padding-block: 2rem 4rem;
+  }
+
+  .sale-cal-frame--2col {
+    grid-template-columns: 1fr;
+    row-gap: 2.75rem;
+  }
+
+  /* サイドバーを本文の下に置いたときの区切り */
+  
+
+  .sale-cal__band {
+    padding: 4rem 0;
+  }
+
+  .sale-cal__heading {
+    gap: clamp(0.85rem, 3vw, 1.75rem);
+    margin-bottom: 1.75rem;
+  }
+
+  .sale-cal__heading-lead {
+    margin-bottom: 2rem;
+    line-height: 1.8;
+  }
+
+  .sale-cal__open-now > .sale-cal__heading-lead {
+    margin-bottom: 2.25rem;
+  }
+
+  .sale-cal__open-now-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+  }
+
+  /* 吹き出し分はカード側の余白で確保（行間の空きすぎを防ぐ） */
+  .sale-cal__open-card {
+    padding-top: 2.6rem;
+  }
+
+  .sale-cal__open-card-link {
+    min-height: 12.25rem;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .sale-cal__open-card-top {
+    padding: 1.7rem 1rem 1rem;
+  }
+
+  .sale-cal__bubble {
+    top: 0.15rem;
+    right: 0.15rem;
+    width: 5rem;
+    font-size: 0.64rem;
+  }
+
+  .sale-cal__bubble-line--em {
+    font-size: 1.02rem;
+  }
+
+  .sale-cal__more-cta {
+    margin-top: 2.25rem;
+  }
+
+  .sale-cal__more-cta--band {
+    margin-top: 2.75rem;
+  }
+
+  .sale-cal__more-cta .sale-cal__button {
+    min-width: 0;
+    width: min(100%, 18rem);
+    padding: 0.95rem 2rem;
+  }
+
+  .sale-cal__shop-list-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .sale-cal__shop-list-grid {
+    gap: 1.75rem;
+  }
+
+  .sale-cal__parallax {
+    min-height: clamp(150px, 40vw, 220px);
+  }
+
+  .sale-cal__home-info-list a {
+    grid-template-columns: 1fr;
+    row-gap: 0.3rem;
+    justify-content: stretch;
+    padding: 1.2rem 1.1rem;
+  }
+
+  .sale-cal__home-info-date,
+  .sale-cal__home-info-label {
+    justify-self: stretch;
+  }
+
+  .sale-cal__store-top {
+    margin-bottom: 2.75rem;
+  }
+
+  .sale-cal__sub-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .sale-cal__sub-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .sale-cal__page-lead {
+    margin-bottom: 1.85rem;
+    line-height: 1.85;
+  }
+
+  .sale-cal__h1-meta {
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sale-cal__wide-card {
+    padding: 1.65rem 1.35rem;
+  }
+
+  .sale-cal__wide-card-title {
+    font-size: clamp(1.3rem, 5.9vw, 1.6rem);
+    text-align: center;
+  }
+
+  .sale-cal__wide-card .sale-cal__bubble {
+    top: -2.7rem;
+    right: 0.55rem;
+    width: 5.4rem;
+  }
+
+  /*
+   * UP COMING 行：アイコン／本文／メタを横3列に固定
+   * （flex-wrap だとアイコンだけ上段に孤立する）
+   */
+  .sale-cal__rows-link--line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.9rem;
+    row-gap: 0.2rem;
+  }
+
+  .sale-cal__rows-link--line .sale-cal__rows-icon {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .sale-cal__rows-link--line .sale-cal__rows-main--line {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+  }
+
+  .sale-cal__rows-main--line .sale-cal__rows-store {
+    flex-basis: auto;
+    flex: 0 0 auto;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--sale-muted);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sale-cal__rows-main--line .sale-cal__rows-title {
+    width: 100%;
+  }
+
+  .sale-cal__rows-main--line .sale-cal__rows-range {
+    white-space: normal;
+  }
+
+  .sale-cal__rows-link--line .sale-cal__rows-meta {
+    grid-column: 3;
+    margin-left: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+  }
+
+  .sale-cal__other-sale-link {
+    display: grid;
+    padding: 1.25rem 1.15rem;
+  }
+
+  .sale-cal__other-sale-meta {
+    margin-left: 0;
+  }
+
+  .sale-cal__site-footer-inner,
+  .sale-cal__site-footer-brand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sale-cal__404-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sale-cal__404-actions .sale-cal__button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .sale-cal__rows-link {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
+    padding: 1rem 0.1rem;
+  }
+
+  .sale-cal__rows-title {
+    flex-basis: calc(100% - 1.5rem);
+  }
+
+  .sale-cal__rows-date,
+  .sale-cal__rows-count {
+    font-size: 0.85rem;
+  }
+
+  .sale-cal__rows--box {
+    padding: 0.3rem 0.9rem;
+  }
+
+  .sale-cal__store-rows-main {
+    font-size: 0.9rem;
+  }
+
+  .sale-cal__list-filters {
+    padding: 1.2rem 1.05rem;
+    border-radius: 8px;
+  }
+
+  .sale-cal__list-filter-actions .sale-cal__button {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+  }
+
+  .sale-cal__list-filter-option {
+    min-height: 1.75rem;
+    align-items: center;
+  }
+
+  .sale-cal__list-filter-option input {
+    margin-top: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  /* 問い合わせ・検索フォーム：フル幅＋タッチしやすい高さ */
+  .sale-cal__form,
+.sale-cal__sub-section .sale-cal__form {
+    max-width: none;
+    width: 100%;
+  }
+
+  .sale-cal__field input,
+  .sale-cal__field select,
+  .sale-cal__field textarea,
+  .sale-cal__search-input {
+    font-size: 16px; /* iOS のフォーカス時ズーム防止 */
+    min-height: 3rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: 12px;
+  }
+
+  .sale-cal__field textarea {
+    min-height: 10rem;
+  }
+
+  .sale-cal__field input:focus,
+  .sale-cal__field select:focus,
+  .sale-cal__field textarea:focus,
+  .sale-cal__search-input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--sale-button) 55%, var(--sale-line));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sale-button) 18%, transparent);
+  }
+
+  .sale-cal__form .sale-cal__button {
+    width: 100%;
+    min-height: 3rem;
+    justify-content: center;
+  }
+
+  
+
+  
+
+  
+
+  .sale-cal__chips {
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .sale-cal__chip {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.84rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 560px) {
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  .sale-cal__open-now > .sale-cal__heading-lead {
+    margin-bottom: 1.75rem;
+  }
+
+  .sale-cal__open-now-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  
+
+  .sale-cal__open-card-link {
+    min-height: 0;
+    border-width: 3px;
+  }
+
+  
+
+  
+
+  .sale-cal__bubble {
+    top: 0.1rem;
+    right: 0.35rem;
+    width: 4.85rem;
+  }
+
+  .sale-cal__more-cta .sale-cal__button {
+    padding-inline: 1.5rem 2.4rem;
+  }
+
+  .sale-cal__home-search-form {
+    flex-direction: column;
+    max-width: none;
+  }
+
+  .sale-cal__home-search-input {
+    min-height: 3rem;
+    padding: 0.95rem 1rem;
+    font-size: 1rem;
+    border-radius: 10px;
+  }
+
+  .sale-cal__home-search-form .sale-cal__button--muted {
+    min-width: 0;
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 10px;
+  }
+
+  .sale-cal__home-info-box,
+  .sale-cal__other-sale-box {
+    border-radius: 8px;
+  }
+
+  .sale-cal__rows--line.sale-cal__rows--surface-white {
+    border-radius: 14px;
+  }
+
+  .sale-cal__rows--line.sale-cal__rows--surface-alt {
+    border-radius: 8px;
+  }
+
+  .sale-cal__rows-link--line {
+    column-gap: 0.75rem;
+    padding: 1.05rem 0.25rem;
+  }
+
+  .sale-cal__rows--line.sale-cal__rows--surface-alt .sale-cal__rows-link--line,
+  .sale-cal__rows--line.sale-cal__rows--surface-white .sale-cal__rows-link--line {
+    padding: 1.05rem 0.35rem;
+  }
+
+  .sale-cal__rows-main--line {
+    font-size: 0.9rem;
+  }
+
+  .sale-cal__rows-main--line .sale-cal__rows-range {
+    font-size: 0.82rem;
+  }
+
+  .sale-cal__rows--line .sale-cal__rows-count {
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+
+  .sale-cal__other-sale-link {
+    padding: 1.15rem 1rem;
+  }
+
+  .sale-cal__other-sale-date {
+    white-space: normal;
+    font-size: 0.85rem;
+  }
+
+  .sale-cal__other-sale-count {
+    font-size: 0.78rem;
+  }
+
+  .sale-cal__wide-list {
+    gap: 2.75rem;
+  }
+
+  .sale-cal__wide-card {
+    margin-top: 2.4rem;
+    border-width: 3px;
+  }
+
+  .sale-cal__wide-card-body {
+    padding-right: 0;
+  }
+
+  .sale-cal__wide-card-dates {
+    font-size: clamp(1.05rem, 5.5vw, 1.35rem);
+    white-space: normal;
+  }
+
+  .sale-cal__wide-card-end {
+    padding-left: 1.35rem;
+  }
+
+  .sale-cal__wide-card .sale-cal__bubble {
+    top: -2.75rem;
+    right: 0.45rem;
+    transform: rotate(4deg);
+  }
+
+  .sale-cal__wide-card-bottom .sale-cal__button--sm {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 0;
+    min-height: 2.85rem;
+  }
+
+  
+
+  
+
+  .sale-cal__sub-title {
+    font-size: clamp(1.15rem, 5.2vw, 1.4rem);
+  }
+
+  .sale-cal__sub-photo {
+    height: 132px;
+    margin-bottom: 2.5rem;
+  }
+
+  .sale-cal__ticker-item {
+    min-height: 3.25rem;
+  }
+
+  .sale-cal__ticker-link {
+    gap: 0.9rem;
+    padding: 0.6rem 1.35rem;
+  }
+
+  .sale-cal__button {
+    padding: 0.85rem 1.25rem;
+    font-size: 0.95rem;
+    min-height: 2.85rem;
+  }
+
+  .sale-cal__button--sm {
+    padding: 0.7rem 1.15rem;
+    white-space: normal;
+  }
+
+  
+
+  /* タッチ時の軽いフィードバック */
+  .sale-cal__open-card-link:active,
+  .sale-cal__rows-link:active,
+  .sale-cal__other-sale-link:active,
+  .sale-cal__button:active {
+    transform: scale(0.985);
+    opacity: 0.92;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sale-cal__open-card-link:hover {
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--sale-ink) 12%, transparent);
+  }
+}
+
+/* 全体タイポ：Jost → Zen Kaku Gothic New（日本語も同順で試用） */
+body,
+#body_wrap,
+.l-content,
+.sale-cal,
+.sale-cal__sidebar {
+  font-family: var(--sale-font-jp);
+  font-weight: 500;
+}
+
+body {
+  font-size: 17px;
+}
+
+.sale-cal,
+.sale-cal__sidebar {
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.c-gnav > .menu-item > a .ttl,
+.sale-cal__button,
+.sale-cal__sub-title,
+.sale-cal__wide-card-dates,
+.sale-cal__side-more,
+.sale-cal__site-footer-copy {
+  font-family: var(--sale-font-en);
+}
+
+.c-gnav > .menu-item > a .ttl {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* ヘッダーナビ：ホバー時の下線（色線）を出さない */
+.c-gnav > .menu-item > a::after,
+.c-gnav > .menu-item > a:after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: none !important;
+  transform: none !important;
+}
+
+/* ===== SALE LIST の行：期間はセール帯と同じ2行並び（色は従来の箱・線のまま） ===== */
+.sale-cal__result-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--sale-ink);
+}
+
+.sale-cal__result-bars {
+  background: transparent;
+  border-top: 1px solid var(--sale-line);
+}
+
+.sale-cal__result-bar {
+  margin: 0;
+}
+
+.sale-cal__result-bar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.25rem;
+  border-bottom: 1px solid var(--sale-line);
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+.sale-cal__result-bar-link {
+  --sale-open-stripe: var(--sale-bg-alt);
+}
+
+/* ホバー：PAST SALE などの行リストと同じ縞。アンダーラインは出さない */
+.sale-cal__result-bar-link:hover {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-open-stripe) 0 14px,
+    #fff 14px 36px
+  );
+}
+
+.sale-cal__result-bar-copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+  justify-items: start;
+}
+
+.sale-cal__result-bar-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1;
+}
+
+.sale-cal__result-bar-badge {
+  --badge-color: var(--sale-note, #df5757);
+  display: inline-block;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid var(--badge-color);
+  border-radius: 4px;
+  color: var(--badge-color);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.sale-cal__result-bar.is-upcoming .sale-cal__result-bar-badge {
+  --badge-color: var(--sale-ticker-accent, #c5df55);
+}
+
+.sale-cal__result-bar.is-ended .sale-cal__result-bar-badge {
+  --badge-color: #9a9a9a;
+}
+
+.sale-cal__result-bar-note {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sale-note, #df5757);
+}
+
+.sale-cal__result-bar.is-upcoming .sale-cal__result-bar-note {
+  color: var(--sale-ticker-accent, #c5df55);
+}
+
+.sale-cal__result-bar-link .sale-cal__rows-chevron {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+.sale-cal__result-bar-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sale-cal__result-bar-dates {
+  display: grid;
+  gap: 0.1rem;
+  flex: 0 0 auto;
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: right;
+  justify-items: end;
+}
+
+.sale-cal__result-bar-start {
+  justify-self: end;
+}
+
+.sale-cal__result-bar-end {
+  justify-self: end;
+}
+
+@media (max-width: 560px) {
+  .sale-cal__result-bar-link {
+    padding: 1.35rem 0.5rem;
+    gap: 0.85rem;
+  }
+
+  .sale-cal__result-bar-dates {
+    font-size: 0.8rem;
+  }
+}
+
+/* ===== ページ送り ===== */
+.sale-cal__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 2rem 0 0;
+  font-family: var(--sale-font-en, inherit);
+}
+
+.sale-cal__pager-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--sale-line);
+  border-radius: 999px;
+  color: var(--sale-ink) !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  box-sizing: border-box;
+}
+
+a.sale-cal__pager-link:hover {
+  background: var(--sale-bg-alt, #f1f3f5);
+}
+
+.sale-cal__pager-link.is-current {
+  background: var(--sale-ink);
+  border-color: var(--sale-ink);
+  color: #fff !important;
+}
+
+.sale-cal__pager-gap {
+  color: var(--sale-muted);
+}
+
+.sale-cal__consent {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.sale-cal__consent input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+
+.sale-cal__consent a {
+  text-decoration: underline dotted;
+}
+
+.sale-cal__past-more {
+  margin: 1rem 0 0;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.sale-cal__past-more .sale-cal__text-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+/* セール詳細: H1直下の回答ブロック・説明文・Q&A */
+.sale-cal__answer {
+  margin: 1.5rem 0 0;
+  padding: 1.1rem 1.25rem;
+  border-left: 4px solid var(--sale-ink);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.sale-cal__answer-head {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--sale-ink);
+}
+.sale-cal__answer-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.8;
+  color: var(--sale-ink);
+}
+.sale-cal__about-text {
+  margin: 0 0 2rem;
+  font-size: 0.92rem;
+  line-height: 2;
+  color: var(--sale-ink);
+}
+.sale-cal__about-text strong,
+.sale-cal__about-text b {
+  font-weight: 700;
+}
+.sale-cal__faq {
+  margin: 0;
+}
+.sale-cal__faq-item {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.sale-cal__faq dt {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.sale-cal__faq dd {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: var(--sale-ink);
+}
+
+/* ===================================================================
+ * Mobile refresh (v0.9.129)
+ * 左右の余白を広げ、カードを「太枠＋斜線」から
+ * 「細い境界線＋大きめの角丸＋やわらかい影」へ。
+ * 既存の上書きより後ろに置くため、ここが最終スタイル。
+ * =================================================================== */
+@media (max-width: 900px) {
+  .l-header .l-container,
+  .l-fixHeader .l-container,
+  .sale-cal-frame--2col.l-container,
+  .sale-cal-frame--1col.l-container,
+  .sale-cal--footer-wrap .sale-cal__site-footer {
+    padding-left: max(1.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1.75rem, env(safe-area-inset-right)) !important;
+  }
+
+  .sale-cal__inner {
+    width: min(var(--sale-col-1, 980px), calc(100% - 3.5rem));
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --sale-m-gutter: 1.5rem;
+    --sale-m-radius: 20px;
+    --sale-m-shadow: 0 1px 2px rgba(62, 58, 57, 0.05), 0 8px 24px -8px rgba(62, 58, 57, 0.14);
+  }
+
+  body {
+    line-height: 1.8;
+  }
+
+  /* --- 余白：左右 1.5rem（セーフエリア考慮） --- */
+  .l-header .l-container,
+  .l-fixHeader .l-container,
+  .sale-cal-frame--2col.l-container,
+  .sale-cal-frame--1col.l-container,
+  .sale-cal--footer-wrap .sale-cal__site-footer {
+    padding-left: max(var(--sale-m-gutter), env(safe-area-inset-left)) !important;
+    padding-right: max(var(--sale-m-gutter), env(safe-area-inset-right)) !important;
+  }
+
+  .sale-cal__inner {
+    width: calc(100% - var(--sale-m-gutter) * 2);
+  }
+
+  .sale-cal-frame--2col,
+  .sale-cal-frame--1col {
+    padding-block: 1.75rem 3.5rem;
+  }
+
+  
+
+  /* --- 見出し：装飾矢印を小さく、字間を締めてすっきり --- */
+  .sale-cal__heading {
+    letter-spacing: 0.04em;
+  }
+
+  
+
+  .sale-cal__heading-lead {
+    font-size: 0.82rem;
+    line-height: 1.9;
+    color: var(--sale-muted);
+    margin-bottom: 1.75rem;
+  }
+
+  /* --- OPEN NOW カード：PC と同じデザイン（太枠・斜め角丸・斜線）を維持 --- */
+  .sale-cal__open-now-grid {
+    gap: 1.5rem 0.9rem;
+  }
+
+  .sale-cal__open-card-title {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .sale-cal__open-card-range {
+    font-size: 0.82rem;
+  }
+
+  /* --- ストア wide-card --- */
+  .sale-cal__wide-card {
+    border: 1px solid var(--sale-line);
+    border-radius: var(--sale-m-radius);
+    background-image: none;
+    background-color: #fff;
+    box-shadow: var(--sale-m-shadow);
+  }
+
+  /* --- 箱もの（INFO / OTHER SALE / ストア概要 / フィルタ）--- */
+  .sale-cal__home-info-box,
+.sale-cal__list-filters,
+.sale-cal__rows--line.sale-cal__rows--surface-white {
+    border-radius: var(--sale-m-radius);
+  }
+
+  .sale-cal__other-sale-box,
+  .sale-cal__rows--line.sale-cal__rows--surface-alt {
+    border-radius: 8px;
+  }
+
+  
+
+  .sale-cal__rows--line.sale-cal__rows--surface-white {
+    padding: 0.1rem 1rem;
+    border: 1px solid var(--sale-line);
+    box-shadow: var(--sale-m-shadow);
+  }
+
+  /* --- ボタン：タップしやすく、全幅CTAは角丸を大きく --- */
+  .sale-cal__more-cta .sale-cal__button,
+.sale-cal__form .sale-cal__button {
+    border-radius: 999px;
+  }
+
+  .sale-cal__home-search-input,
+  .sale-cal__home-search-form .sale-cal__button--muted {
+    padding-inline: 1.25rem;
+  }
+
+  /* --- チップはスクロール横並び（折り返しで縦に伸びない） --- */
+  .sale-cal__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--sale-m-gutter) * -1);
+    padding-inline: var(--sale-m-gutter);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sale-cal__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sale-cal__chip {
+    flex: none;
+    border-radius: 999px;
+  }
+
+  /* --- 区切り・写真 --- */
+  .sale-cal__sub-photo {
+    border-radius: 14px;
+  }
+
+  .sale-cal__answer {
+    border-left-width: 3px;
+    border-radius: 0 14px 14px 0;
+    padding: 1rem 1.1rem;
+  }
+
+  .sale-cal__sub-section {
+    margin-bottom: 3rem;
+  }
+
+  .sale-cal__site-footer {
+    gap: 1.25rem;
+  }
+}
+
+/* ===================================================================
+ * Mobile: 余白の統一 (v0.9.130)
+ *  - 外側：全ページ トップと同じ（SWELL #content の左右 padding が二重になっていたのを解消）
+ *  - 内側：ボックス類の左右 padding を --sale-m-pad にそろえる
+ * =================================================================== */
+@media (max-width: 900px) {
+  #content.l-content:has(> .sale-cal-frame--2col, > .sale-cal-frame--1col) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --sale-m-pad: 1.4rem;
+  }
+
+  .sale-cal__home-info-list a,
+  .sale-cal__other-sale-link {
+    padding-left: var(--sale-m-pad);
+    padding-right: var(--sale-m-pad);
+  }
+
+  
+
+  .sale-cal__rows--line.sale-cal__rows--surface-alt .sale-cal__rows-link--line {
+    padding-left: var(--sale-m-pad);
+    padding-right: var(--sale-m-pad);
+  }
+
+  .sale-cal__rows--line.sale-cal__rows--surface-white .sale-cal__rows-link--line {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .sale-cal__rows--box {
+    padding-left: var(--sale-m-pad);
+    padding-right: var(--sale-m-pad);
+  }
+
+  .sale-cal__wide-card,
+.sale-cal__list-filters {
+    padding-left: var(--sale-m-pad);
+    padding-right: var(--sale-m-pad);
+  }
+
+  .sale-cal__rows--line.sale-cal__rows--surface-alt {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .sale-cal__answer,
+  .sale-cal__side-block--boxed {
+    padding-left: var(--sale-m-pad);
+    padding-right: var(--sale-m-pad);
+  }
+}
+
+/* フォーム部品の文字色（SWELL 既定の #333 → サイトの黒 #25272a） */
+input,
+select,
+textarea,
+option,
+.c-searchForm__s {
+  color: #25272a;
+}
+
+/* ===================================================================
+ * セール詳細 v0.9.132
+ * 状態カード（開催中 / 近日開始 / 開催終了）・案内文・基本情報の表
+ * =================================================================== */
+.sale-cal__sale-feature {
+  margin-top: 3.75rem;
+}
+.sale-cal__sale-feature .sale-cal__wide-card-body {
+  gap: 0;
+}
+.sale-cal__wide-card-state {
+  /* セール名の次の行に出す（改行は <br>）。マーカーは文字の幅だけ */
+  margin-left: 0;
+  /* セール名より小さく（PC・スマホ共通） */
+  font-size: 0.8em;
+  font-weight: 700;
+}
+/* ＼ 開催中 ／ のように両脇に飾りを付ける */
+.sale-cal__wide-card-state::before {
+  content: "＼ ";
+}
+.sale-cal__wide-card-state::after {
+  content: " ／";
+}
+.sale-cal__wide-card-state--ended::before {
+  content: "- ";
+}
+.sale-cal__wide-card-state--ended::after {
+  content: " -";
+}
+/* 状態語の色: 開催中(24時間未満)=赤 / 開催中・開催予定=青 / 終了=黒 */
+.sale-cal__wide-card-state--urgent {
+  color: var(--sale-note);
+}
+.sale-cal__wide-card-state--active,
+.sale-cal__wide-card-state--upcoming {
+  color: var(--sale-button);
+}
+.sale-cal__wide-card-state--ended {
+  color: var(--sale-ink);
+}
+/* 終了: 開催中と同じデザインで、縞をなくして背景を全面「薄いグレー」（--sale-bg-alt）にするだけ（吹き出しなし） */
+.sale-cal__wide-card.sale-cal__wide-card--ended {
+  background-color: var(--sale-bg-alt);
+  background-image: none;
+}
+.sale-cal__sale-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.sale-cal__sale-card-link:hover .sale-cal__wide-card {
+  opacity: 0.88;
+}
+.sale-cal__wide-card-more {
+  margin: 1.25rem 0 0;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--sale-ink);
+}
+.sale-cal__sale-next {
+  margin-top: 4rem;
+}
+.sale-cal__facts {
+  width: 100%;
+  margin: 0 0 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.sale-cal__facts th,
+.sale-cal__facts td {
+  padding: 0.75rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  text-align: left;
+  vertical-align: top;
+  background: none;
+}
+.sale-cal__facts th {
+  width: 8.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sale-cal__sale-basic-cta {
+  margin: 0 0 1rem;
+}
+@media (max-width: 560px) {
+  .sale-cal__sale-feature {
+    margin-top: 3.25rem;
+  }
+  .sale-cal__facts th {
+    width: 6.5rem;
+  }
+}
+
+/* ===================================================================
+ * セール詳細 v0.9.133（このページだけ）
+ * =================================================================== */
+/* H1とカードの間を詰める（H1下の余白 + 吹き出しぶんだけ残す） */
+.sale-view-sale .sale-cal__sale-top {
+  margin-bottom: 0;
+}
+.sale-view-sale .sale-cal__sale-top .sale-cal__h1-meta {
+  margin-bottom: 0.5rem;
+}
+.sale-view-sale .sale-cal__sale-feature {
+  margin-top: 3.25rem;
+}
+/* H2は斜体にしない。リード文は黒 */
+.sale-view-sale .sale-cal__sub-title {
+  font-style: normal;
+}
+.sale-view-sale .sale-cal__sub-lead {
+  color: var(--sale-ink);
+}
+.sale-view-sale .sale-cal__sub-note {
+  color: var(--sale-muted);
+}
+
+/* 案内文（カード直下） */
+.sale-view-sale .sale-cal__sale-intro {
+  margin: 2.5rem 0 5.5rem;
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--sale-ink);
+}
+.sale-cal__sale-intro p {
+  margin: 0 0 1rem;
+}
+.sale-cal__sale-points {
+  margin-top: 1.75rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.035);
+}
+.sale-cal__sale-points .sale-cal__sale-points-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.sale-cal__sale-points ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-cal__sale-points li {
+  position: relative;
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 1.3rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+.sale-cal__sale-points li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.8em;
+  width: 0.5rem;
+  height: 0.28rem;
+  border-left: 2px solid var(--sale-ink);
+  border-bottom: 2px solid var(--sale-ink);
+  transform: rotate(-45deg);
+}
+
+/* 基本情報の中の概要（H3） */
+.sale-cal__sale-h3 {
+  margin: 2.5rem 0 1.6rem;
+  padding: 0 0 0 0.8rem;
+  border: 0;
+  border-left: 4px solid var(--sale-ink);
+  background: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--sale-ink);
+}
+.sale-cal__sale-h3::before,
+.sale-cal__sale-h3::after {
+  content: none;
+}
+.sale-cal__sale-basic .sale-cal__about-text {
+  margin-bottom: 0;
+}
+.sale-cal__sale-basic-cta {
+  margin-top: 2.5rem;
+}
+
+/* FAQ: シンプルなQ / A */
+.sale-cal__sale-faq .sale-cal__faq {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+.sale-cal__sale-faq .sale-cal__faq-item {
+  /* 左右の余白は「過去のセール履歴」の行（.sale-cal__rows-link）と同じ */
+  padding: 1.4rem 1.25rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+@media (max-width: 720px) {
+  .sale-cal__sale-faq .sale-cal__faq-item {
+    padding-left: 0.1rem;
+    padding-right: 0.1rem;
+  }
+}
+.sale-cal__sale-faq .sale-cal__faq dt,
+.sale-cal__sale-faq .sale-cal__faq dd {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin: 0;
+}
+.sale-cal__sale-faq .sale-cal__faq dt {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.sale-cal__sale-faq .sale-cal__faq dd {
+  margin-top: 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.9;
+}
+.sale-cal__faq-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--sale-ink);
+  color: #fff;
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.sale-cal__faq-mark--a {
+  background: #fff;
+  color: var(--sale-ink);
+  box-shadow: inset 0 0 0 1.5px var(--sale-ink);
+}
+.sale-cal__faq-text {
+  min-width: 0;
+  padding-top: 0.12rem;
+}
+@media (max-width: 560px) {
+  .sale-view-sale .sale-cal__sale-feature {
+    margin-top: 3rem;
+  }
+  .sale-view-sale .sale-cal__sale-intro {
+    margin-bottom: 4.5rem;
+  }
+  .sale-cal__sale-points {
+    padding: 1.1rem 1.15rem;
+  }
+}
+
+/* ===================================================================
+ * リンクの基本（v0.9.135）
+ * クラスのない <a> は、点線の下線 + 青（ボタンと同じ --sale-button）。
+ * ヘッダー・フッター・パンくず・各一覧など、リンクの見た目を別に作っている部分は、
+ * 親に .sale-cal__links-plain（または a に .sale-cal__link-plain）を付けて除外する。
+ * :where() で詳細度を 0 にしているので、既存の個別スタイルが常に優先される。
+ * =================================================================== */
+a:where(:not([class])) {
+  color: var(--sale-button);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+a:where(:not([class])):hover {
+  filter: brightness(0.85);
+}
+:where(.sale-cal__links-plain) a:where(:not([class])) {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.sale-cal__links-plain) a:where(:not([class])):hover {
+  filter: none;
+}
+/* 既存の .sale-cal__text-link も同じ青に揃える */
+.sale-cal__text-link {
+  color: var(--sale-button);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+/* セール詳細: H2のフォントサイズを小さく */
+.sale-view-sale .sale-cal__sub-title {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+}
+.sale-view-sale .sale-cal__sub-title {
+  --sale-sub-arrow-w: clamp(1.05rem, 1.8vw, 1.3rem);
+}
+@media (max-width: 560px) {
+  .sale-view-sale .sale-cal__sub-title {
+    font-size: 1.1rem;
+  }
+}
+/* セール詳細: 右カラムの帯タイトル（おすすめのショップなど）は、上のH2サイズを受けず、帯用の小さい文字にする（PC表示のみ。スマホは下の1カラム用の指定） */
+@media (min-width: 901px) {
+  .sale-view-sale .sale-cal__side-block--boxed .sale-cal__side-title.sale-cal__sub-title {
+    font-size: 0.85rem;
+  }
+}
+
+/* 過去の開催時期（AIが調べた実績）・予想の本文 */
+
+.sale-cal__forecast-text {
+  margin: 0 0 1.1rem;
+}
+
+/* テキストリンクは基本のリンク色（color_link）。`.sale-cal a { color: inherit }` に負けないよう詳細度を上げる */
+.sale-cal a.sale-cal__text-link {
+  color: var(--sale-button);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+/* ===================================================================
+ * <strong> はマーカー風に（サブカラー = ライムイエロー --sale-accent を透過して薄く）
+ * 文字の下半分に引く。折り返しても各行に付く。<b> は太字のみ。
+ * 黒背景（ティッカー・フッター）・バッジ・ボタンの中は装飾しない。
+ * 濃さは --sale-marker-alpha で変える。
+ * =================================================================== */
+.sale-cal {
+  --sale-marker-alpha: 38%;
+}
+
+.sale-cal strong {
+  background-image: linear-gradient(
+    transparent 30%,
+    color-mix(in srgb, var(--sale-accent) var(--sale-marker-alpha), transparent) 30%,
+    color-mix(in srgb, var(--sale-accent) var(--sale-marker-alpha), transparent) 70%,
+    transparent 70%
+  );
+  padding: 0 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 終了カードのセール名にはマーカーを付けない */
+.sale-cal__wide-card--ended .sale-cal__wide-card-title strong {
+  background-image: none;
+  padding: 0;
+}
+
+:where(.sale-cal__ticker, .sale-cal__site-footer, .sale-cal--footer-wrap, .sale-cal__bubble, .sale-cal__button) strong {
+  background-image: none;
+  padding: 0;
+}
+
+/* 基本情報: 表のすぐ下の注意書き */
+.sale-cal__sale-basic .sale-cal__sub-note {
+  margin: 0.9rem 0 0;
+}
+
+/* 基本情報: 「セール情報はこちら」ボタンと、下の H3（概要）の間をあける */
+.sale-cal__sale-basic .sale-cal__sale-basic-cta {
+  margin-bottom: 4.25rem;
+}
+
+/* セレクトボックス共通：SALE LIST の絞り込み（.sale-cal__list-filter-select）と同じ矢印・余白（問い合わせフォームなど） */
+.sale-cal__field select,
+.sale-cal__sub-section select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2325272a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  background-size: 0.75rem auto;
+}
+
+/* ===== お知らせ（INFO）：一覧 /info/・詳細 /info/{ID}/ ===== */
+/* 一覧：トップの INFO と同じ行デザインを、本文幅いっぱい・左詰めで */
+
+.sale-cal__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+}
+.sale-cal__pagination .page-numbers {
+  min-width: 2.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--sale-line);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--sale-ink);
+  text-decoration: none;
+}
+.sale-cal__pagination .page-numbers.current {
+  background: var(--sale-ink);
+  border-color: var(--sale-ink);
+  color: #fff;
+}
+/* 詳細：本文（ブロックエディタで入れた見出し・画像・リンク） */
+.sale-cal__info-body h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.sale-cal__info-body img {
+  max-width: 100%;
+  height: auto;
+}
+.sale-cal__info-back {
+  margin: 3rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* お知らせ一覧：日付の幅をそろえてタイトルを縦に揃える */
+.sale-cal__info-rows .sale-cal__rows-date {
+  flex-basis: 9.5rem;
+}
+@media (max-width: 720px) {
+  .sale-cal__info-rows .sale-cal__rows-link {
+    flex-wrap: wrap;
+  }
+  .sale-cal__info-rows .sale-cal__rows-date {
+    flex-basis: 100%;
+  }
+  .sale-cal__info-rows .sale-cal__rows-title {
+    flex: 1 1 0;
+  }
+}
+
+/* お問い合わせ：送信ボタンをトップの青ボタン（VIEW ALL SALES）と同じ見た目に */
+.sale-cal__form button.sale-cal__button {
+  justify-self: center;
+  min-width: 15rem;
+  padding: 1.05rem 2.4rem;
+  border: 0;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  appearance: none;
+}
+@media (max-width: 720px) {
+  .sale-cal__form button.sale-cal__button {
+    min-width: 0;
+    width: min(100%, 18rem);
+    padding: 0.95rem 2rem;
+    font-size: 0.98rem;
+  }
+}
+
+/* ===== お問い合わせフォーム：左にラベル・右に入力欄（既存の色変数だけ使用） ===== */
+.sale-cal__sub-section .sale-cal__form {
+  max-width: 44rem;
+  gap: 0;
+}
+.sale-cal__form .sale-cal__field {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: start;
+  margin: 0;
+  padding: 1.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--sale-line);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.sale-cal__form .sale-cal__field--radios {
+  border-top: 1px solid var(--sale-line);
+  padding-top: 0.9rem;
+}
+.sale-cal__form .sale-cal__field--radios {
+  row-gap: 0;
+}
+/* ラベルが1行目の高さを押し広げないよう、4つの選択肢の行にまたがらせる */
+.sale-cal__form .sale-cal__field--radios > span {
+  grid-row: 1 / span 4;
+  padding-top: 0.2rem;
+  line-height: 1.45;
+}
+.sale-cal__form .sale-cal__field > span,
+.sale-cal__form .sale-cal__field > legend {
+  grid-column: 1;
+  padding: 0.7rem 0 0;
+  float: none;
+  width: auto;
+}
+.sale-cal__form .sale-cal__field > input,
+.sale-cal__form .sale-cal__field > textarea,
+.sale-cal__form .sale-cal__field > .sale-cal__radio,
+.sale-cal__form .sale-cal__field > small {
+  grid-column: 2;
+}
+.sale-cal__form .sale-cal__field input,
+.sale-cal__form .sale-cal__field textarea {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--sale-line);
+  background: var(--sale-bg-alt);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.sale-cal__form .sale-cal__field input:focus,
+.sale-cal__form .sale-cal__field textarea:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--sale-button);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sale-button) 18%, transparent);
+}
+.sale-cal__form .sale-cal__field textarea {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+/* 種類：ラジオは枠なしのシンプルな縦並び */
+.sale-cal__radio {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.12rem 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.sale-cal__radio input {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--sale-button);
+  cursor: pointer;
+}
+
+/* 同意チェック：送信ボタンの直前・中央揃え */
+.sale-cal__form .sale-cal__consent input {
+  accent-color: var(--sale-button);
+}
+.sale-cal__form .sale-cal__consent {
+  font-size: 0.82rem;
+  justify-content: center;
+  margin: 1.75rem 0 0;
+  text-align: center;
+}
+.sale-cal__form button.sale-cal__button {
+  margin-top: 2.5rem;
+}
+
+@media (max-width: 720px) {
+  .sale-cal__form .sale-cal__field {
+    grid-template-columns: 1fr;
+    padding: 1rem 0;
+  }
+  .sale-cal__form .sale-cal__field > span,
+  .sale-cal__form .sale-cal__field > legend,
+  .sale-cal__form .sale-cal__field > input,
+  .sale-cal__form .sale-cal__field > textarea,
+  .sale-cal__form .sale-cal__field > .sale-cal__radio,
+  .sale-cal__form .sale-cal__field > small {
+    grid-column: 1;
+  }
+  .sale-cal__form .sale-cal__field > span,
+  .sale-cal__form .sale-cal__field > legend {
+    padding: 0 0 0.5rem;
+  }
+}
+
+/* お問い合わせ：送信後のメッセージを、セールカードと同じ枠・縞のカードに */
+.sale-cal__form-message {
+  --sale-open-stripe: var(--sale-bg-alt);
+  max-width: 44rem;
+  margin: 0 0 3.5rem;
+  padding: 1.75rem 2rem;
+  border: 5px solid var(--sale-ink);
+  border-radius: 0 2rem 0 2rem;
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--sale-open-stripe) 0 14px,
+    #fff 14px 36px
+  );
+  color: var(--sale-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.sale-cal__form-message.sale-cal__error {
+  color: var(--sale-note);
+}
+@media (max-width: 720px) {
+  .sale-cal__form-message {
+    padding: 1.25rem 1.25rem;
+    border-width: 4px;
+    margin-bottom: 2.5rem;
+  }
+}
+
+/* スマホ：ヘッダー左右（ロゴ・検索／メニューアイコン）を端へ寄せる */
+@media (max-width: 560px) {
+  .l-header .l-container,
+  .l-fixHeader .l-container {
+    padding-left: max(0.25rem, env(safe-area-inset-left)) !important;
+    padding-right: env(safe-area-inset-right, 0) !important;
+  }
+}
+
+/* スマホ：FVタイトルを大きく／リード文は太字で画像の下側へ */
+@media (max-width: 560px) {
+  .p-mainVisual__textLayer {
+    position: absolute;
+    inset: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* タイトルを FV の上下中央に置く（リード文は下に絶対配置） */
+    padding-bottom: 0;
+  }
+
+  .p-mainVisual__slideTitle {
+    font-size: clamp(2.4rem, 11vw, 3.2rem) !important;
+    line-height: 1.15;
+  }
+
+  .p-mainVisual__slideText {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.5rem;
+    padding: 0 1rem;
+    font-weight: 700;
+    line-height: 1.7;
+    opacity: 1;
+  }
+}
+
+/* スマホ：セクション見出し（H2）を大きく。幅に応じて縮小し、改行させない */
+@media (max-width: 560px) {
+  .sale-cal__heading {
+    flex-wrap: nowrap;
+  }
+
+  .sale-cal__heading-text {
+    white-space: nowrap;
+  }
+
+  
+}
+
+/* スマホ：H2の下に余白を足す／H2下のリード文を一段太く */
+@media (max-width: 560px) {
+  .sale-cal__heading {
+    margin-bottom: 1.9rem;
+  }
+
+  .sale-cal__heading-lead {
+    font-weight: 500;
+  }
+}
+
+/* スマホ：OPEN NOW のバルーンを少し上げ、行間を詰める（バルーンは前の行に少しかぶってOK） */
+@media (max-width: 560px) {
+  .sale-cal__open-now-grid {
+    row-gap: 0.4rem;
+  }
+
+  .sale-cal__open-card {
+    padding-top: 1.2rem;
+  }
+
+  .sale-cal__open-card .sale-cal__bubble {
+    top: -1.3rem;
+  }
+}
+
+/* スマホ：H2を少し小さく／左右の装飾の色はPCと同じ（半透明をやめる） */
+@media (max-width: 560px) {
+  .sale-cal__heading {
+    font-size: min(7.8vw, 2.1rem);
+  }
+
+  .sale-cal__heading-deco {
+    opacity: 1;
+    width: clamp(1.35rem, 5.8vw, 1.9rem);
+  }
+}
+
+/* スマホ：H2と左右の装飾の間隔を広げる */
+@media (max-width: 560px) {
+  .sale-cal__heading {
+    gap: clamp(1.1rem, 5vw, 1.6rem);
+  }
+}
+
+/* スマホ：VIEW ALL SALES などの共通CTAをPCと同じデザインに（横幅いっぱいにはしない） */
+@media (max-width: 560px) {
+  .sale-cal__more-cta .sale-cal__button {
+    width: auto;
+    min-width: 15rem;
+    min-height: 0;
+    border-radius: 8px;
+    padding: 1.05rem 2.4rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* スマホ：セクション（band）の上下余白を広げる */
+@media (max-width: 560px) {
+  .sale-cal__band {
+    padding: 4.5rem 0;
+  }
+}
+
+/* スマホ：OPEN NOW グリッドの上に余白を足す */
+@media (max-width: 560px) {
+  .sale-cal__open-now-grid {
+    margin-top: 1.5rem;
+  }
+}
+
+/*
+ * スマホ／タブレット：パララックス（iOS は background-attachment: fixed 非対応のため）。
+ * 画像を position: fixed の疑似要素に置き、親の clip-path で帯の範囲だけ見せる。
+ * 画像は帯本体の background-image（インライン指定）を inherit で引き継ぐ。
+ */
+@media (max-width: 900px) {
+  .sale-cal__parallax {
+    position: relative;
+    clip-path: inset(0);
+    background-attachment: scroll;
+  }
+
+  .sale-cal__parallax::before {
+    content: "";
+    position: fixed;
+    background-image: inherit;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+}
+
+/* スマホ：H2下のリード文（p）の下余白を増やす */
+@media (max-width: 560px) {
+  .sale-cal__heading-lead,
+  .sale-cal__open-now > .sale-cal__heading-lead {
+    margin-bottom: 2.5rem;
+  }
+}
+
+/* パララックス：アドレスバーの出入りで高さが変わって画像が伸縮しないよう、固定サイズ（最大ビューポート）にする */
+@media (max-width: 900px) {
+  .sale-cal__parallax::before {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 120vh;
+    height: 100lvh;
+    transform: translateZ(0);
+    will-change: transform;
+  }
+}
+
+/* スマホ：SEARCH の入力欄とボタンの間隔を広げ、角丸はPCと同じ(6px)に */
+@media (max-width: 560px) {
+  .sale-cal__home-search-form {
+    gap: 1.25rem;
+  }
+
+  .sale-cal__home-search-input,
+  .sale-cal__home-search-form .sale-cal__button--muted {
+    border-radius: 6px;
+  }
+}
+
+/* スマホ：INFO と同じ「箱型リスト」（INFO / OTHER SALE / 行リスト）の左右の内側余白を広げる */
+@media (max-width: 560px) {
+  :root {
+    --sale-m-list-pad: 1.9rem;
+  }
+
+  .sale-cal__home-info-list a,
+  .sale-cal__other-sale-link,
+  .sale-cal__rows--line.sale-cal__rows--surface-alt .sale-cal__rows-link--line {
+    padding-left: var(--sale-m-list-pad);
+    padding-right: var(--sale-m-list-pad);
+  }
+
+  .sale-cal__rows--line.sale-cal__rows--surface-white {
+    padding-left: var(--sale-m-list-pad);
+    padding-right: var(--sale-m-list-pad);
+  }
+}
+
+/* PC：行ラッパーは無いものとして扱う（従来どおり横並び） */
+.sale-cal__footer-nav-row {
+  display: contents;
+}
+
+/* スマホ：フッター（センター配置・上に白い太線・コピーライトを最下部へ・リンクは2列） */
+@media (max-width: 900px) {
+  .sale-cal--footer-wrap .sale-cal__site-footer {
+    justify-items: center;
+    text-align: center;
+    gap: 1.25rem;
+  }
+
+  /* inner を解体して、ブランド → リンク → コピーライトの順に並べ替える */
+  .sale-cal--footer-wrap .sale-cal__site-footer-inner {
+    display: contents;
+  }
+
+  .sale-cal--footer-wrap .sale-cal__site-footer-brand {
+    order: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .sale-cal--footer-wrap .sale-cal__site-footer-lead {
+    text-align: center;
+    font-size: 0.64rem;
+    line-height: 1.55;
+  }
+
+  .sale-cal--footer-wrap .sale-cal__footer-nav {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    text-align: center;
+  }
+
+  /* 1行目：PRIVACY POLICY / TERMS OF SERVICE、2行目：ABOUT / INFO / CONTACT（リンク間は同じ余白） */
+  .sale-cal--footer-wrap .sale-cal__footer-nav-row {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .sale-cal--footer-wrap .sale-cal__footer-nav a {
+    text-decoration: underline dotted !important;
+    text-underline-offset: 0.25em;
+  }
+
+  .sale-cal--footer-wrap .sale-cal__site-footer-copy {
+    order: 3;
+    text-align: center;
+  }
+}
+
+/*
+ * スマホ：UP COMING のリスト内表示
+ *   ショップ名（左）　開始日（右）
+ *   セール名（左）　- 終了日（右）
+ */
+@media (max-width: 900px) {
+  .sale-cal__upcoming-panel .sale-cal__rows-link--line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-main--line {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-link--line .sale-cal__rows-meta {
+    grid-column: 2;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-store {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-title {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    width: auto;
+  }
+
+  /* 日付ラッパーは解体して、開始日・終了日をそれぞれ右列に置く */
+  .sale-cal__upcoming-panel .sale-cal__rows-main--line .sale-cal__rows-range {
+    display: contents;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-range-start {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-range-end {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    white-space: nowrap;
+  }
+}
+
+/* 行の見出し（ショップ名＋「本日開始」など）：通常は従来どおり、インラインのカウントは非表示 */
+.sale-cal__rows-head {
+  display: contents;
+}
+
+.sale-cal__rows-count-inline {
+  display: none;
+}
+
+/* スマホ：UP COMING は「本日開始」などをショップ名の右隣に、ショップ名と同じ文字サイズで出す */
+@media (max-width: 900px) {
+  .sale-cal__upcoming-panel .sale-cal__rows-head {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-head .sale-cal__rows-store {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-count-inline {
+    display: inline;
+    flex: 0 0 auto;
+    font-family: var(--sale-font-jp, inherit);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--sale-note, #df5757);
+    white-space: nowrap;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-count-inline::before {
+    content: "＼";
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-count-inline::after {
+    content: "／";
+  }
+
+  /* 右側の「あと○日」は重複するので隠す（「>」だけ残す） */
+  .sale-cal__upcoming-panel .sale-cal__rows-meta .sale-cal__rows-count {
+    display: none;
+  }
+}
+
+/* スマホ：UP COMING の開始日・終了日の行間を詰める */
+@media (max-width: 900px) {
+  .sale-cal__upcoming-panel .sale-cal__rows-main--line {
+    row-gap: 0;
+  }
+
+  .sale-cal__upcoming-panel .sale-cal__rows-range-start,
+  .sale-cal__upcoming-panel .sale-cal__rows-range-end,
+  .sale-cal__upcoming-panel .sale-cal__rows-range-start *,
+  .sale-cal__upcoming-panel .sale-cal__rows-range-end * {
+    line-height: 1.15;
+  }
+}
+
+/* スマホ：ショップ詳細・セール詳細の H1 を少し大きく */
+@media (max-width: 560px) {
+  .sale-cal__store-h1 {
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+}
+
+/* スマホ：ショップ詳細の「該当なし」メッセージ（OPEN NOW / UP COMING）を小さく・グレーに */
+@media (max-width: 900px) {
+  .sale-cal__sub-section .sale-cal__rows--empty,
+  .sale-cal__sub-section .sale-cal__rows--empty p {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+}
+
+/* スマホ：行リスト（UP COMING など共通）のセール名を少し大きく */
+@media (max-width: 560px) {
+  .sale-cal__rows-main--line .sale-cal__rows-title {
+    font-size: 1rem;
+  }
+}
+
+/* スマホ：PAST SALE の行リスト（行間を詰め、「>」を右端の上下中央に） */
+@media (max-width: 720px) {
+  .sale-cal__sub-section .sale-cal__rows--lines .sale-cal__rows-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.1rem;
+    padding: 0.7rem 0.1rem;
+  }
+
+  .sale-cal__sub-section .sale-cal__rows--lines .sale-cal__rows-title {
+    grid-column: 1;
+    grid-row: 1;
+    flex-basis: auto;
+    line-height: 1.4;
+  }
+
+  .sale-cal__sub-section .sale-cal__rows--lines .sale-cal__rows-date {
+    grid-column: 1;
+    grid-row: 2;
+    line-height: 1.3;
+  }
+
+  .sale-cal__sub-section .sale-cal__rows--lines .sale-cal__rows-chevron {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+  }
+}
+
+/* スマホ：ショップ詳細の「該当なし」メッセージの左右余白を広げる */
+@media (max-width: 900px) {
+  .sale-cal__sub-section .sale-cal__rows.sale-cal__rows--empty {
+    padding-left: 2.75rem !important;
+    padding-right: 2.75rem !important;
+  }
+}
+
+/* ヘッダー・フッター共通：背景は薄いグレー（--sale-bg-chrome）、文字は黒（--sale-ink）。PC／スマホ共通 */
+:root {
+  /* ヘッダー・フッター共通の背景＝INFO リストなどと同じ薄いグレー */
+  --sale-bg-chrome: #f1f3f5; /* = --sale-bg-alt（INFO リスト等）。--sale-* は .sale-cal 内でしか定義されないので値を直接そろえる */
+  --sale-ink-chrome: #25272a; /* = --sale-ink */
+}
+
+.l-header,
+.l-fixHeader,
+.sale-cal--footer-wrap {
+  background: var(--sale-bg-chrome) !important;
+  color: var(--sale-ink-chrome);
+}
+
+.l-header .c-gnav a,
+.l-header .c-gnav .ttl,
+.l-fixHeader .c-gnav a,
+.l-fixHeader .c-gnav .ttl,
+.l-header .c-iconBtn,
+.l-fixHeader .c-iconBtn,
+.l-header .c-iconBtn__icon,
+.l-fixHeader .c-iconBtn__icon {
+  color: var(--sale-ink-chrome) !important;
+}
+
+.sale-cal--footer-wrap .sale-cal__site-footer-logo img {
+  filter: none;
+}
+
+.sale-cal--footer-wrap .sale-cal__site-footer-lead,
+.sale-cal--footer-wrap .sale-cal__site-footer-copy,
+.sale-cal--footer-wrap .sale-cal__footer-nav a {
+  color: var(--sale-ink-chrome) !important;
+}
+
+/* スクロール時の固定ヘッダー：SWELL は背景を ::before（半透明）で描くので、そこも同じグレーにする */
+.l-fixHeader::before,
+.l-header::before {
+  background: var(--sale-bg-chrome) !important;
+  opacity: 1 !important;
+}
+
+/* OTHER SALE の左側ラッパー：通常は無いものとして扱う（従来の横並びのまま） */
+.sale-cal__other-sale-main {
+  display: contents;
+}
+
+.sale-cal__other-sale-count-inline {
+  display: none;
+}
+
+/* スマホ：ショップ詳細 OPEN NOW のカードは PC と同じデザイン（太枠・斜め角丸・斜線）に戻す */
+@media (max-width: 560px) {
+  .sale-cal__sub-section .sale-cal__wide-card {
+    border: 3px solid var(--sale-ink);
+    border-radius: 0 1.5rem 0 1.5rem;
+    background-color: #fff;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--sale-open-stripe) 0 14px,
+      #fff 14px 36px
+    );
+    box-shadow: none;
+  }
+}
+
+/* スマホ：PAST SALE は左にセール名（上下中央）、右に開始日・終了日（2行） */
+@media (max-width: 900px) {
+  .sale-cal__past-panel .sale-cal__rows-head {
+    display: none;
+  }
+
+  .sale-cal__past-panel .sale-cal__rows-title {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .sale-cal__past-panel .sale-cal__rows-link--line .sale-cal__rows-meta {
+    align-self: center;
+  }
+}
+
+/* スマホ：OTHER SALE は左の上段に「あと○日」、下段にセール名、右に終了日（文字サイズは PAST SALE と同じ） */
+@media (max-width: 900px) {
+  .sale-cal__other-sale-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .sale-cal__other-sale-count-inline {
+    font-family: var(--sale-font-jp, inherit);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--sale-note, #df5757);
+  }
+
+  .sale-cal__other-sale-title {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .sale-cal__other-sale-meta {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .sale-cal__other-sale-meta .sale-cal__other-sale-count {
+    display: none;
+  }
+
+  .sale-cal__other-sale-date {
+    font-size: 0.82rem;
+  }
+}
+
+/* OTHER SALE：PC は従来どおり「ショップ名「セール名」」1行。スマホ用の分割表示は通常は隠す */
+.sale-cal__other-sale-head,
+.sale-cal__other-sale-title--short {
+  display: none;
+}
+
+/* スマホ：リストのショップ名・セール名を少し小さく */
+@media (max-width: 900px) {
+  .sale-cal__rows-main--line .sale-cal__rows-title,
+  .sale-cal__other-sale-title {
+    font-size: 0.9rem;
+  }
+
+  .sale-cal__rows-main--line .sale-cal__rows-store,
+  .sale-cal__upcoming-panel .sale-cal__rows-count-inline,
+  .sale-cal__other-sale-store,
+  .sale-cal__other-sale-count-inline {
+    font-size: 0.68rem;
+  }
+}
+
+/* スマホ：OTHER SALE は 「ショップ名 ＼あと○日／」の下にセール名 */
+@media (max-width: 900px) {
+  .sale-cal__other-sale-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .sale-cal__other-sale-store {
+    font-family: var(--sale-font-jp, inherit);
+    font-weight: 700;
+    color: var(--sale-muted);
+  }
+
+  .sale-cal__other-sale-count-inline {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .sale-cal__other-sale-count-inline::before {
+    content: "＼";
+  }
+
+  .sale-cal__other-sale-count-inline::after {
+    content: "／";
+  }
+
+  .sale-cal__other-sale-title--full {
+    display: none;
+  }
+
+  .sale-cal__other-sale-title--short {
+    display: block;
+  }
+}
+
+/* 吹き出し：どの文言（16時間／99日／最終日／開始まで…）でも折り返さず、吹き出しからはみ出さない */
+.sale-cal__bubble-line {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .sale-cal__wide-card .sale-cal__bubble {
+    width: 5.2rem;
+    padding: 0.1rem 0.3rem 0.5rem;
+    font-size: 0.62rem;
+  }
+
+  .sale-cal__wide-card .sale-cal__bubble-line--em {
+    font-size: 1rem;
+    margin-top: 0.02rem;
+  }
+}
+
+/* スマホ：セール詳細の開催カードも PC と同じデザイン（太枠・斜め角丸。開催中・予定は斜線、終了は薄いグレー無地） */
+@media (max-width: 560px) {
+  .sale-cal__sale-feature .sale-cal__wide-card {
+    border: 3px solid var(--sale-ink);
+    border-radius: 0 1.5rem 0 1.5rem;
+    box-shadow: none;
+  }
+
+  .sale-cal__sale-feature .sale-cal__wide-card:not(.sale-cal__wide-card--ended) {
+    background-color: #fff;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--sale-open-stripe) 0 14px,
+      #fff 14px 36px
+    );
+  }
+}
+
+/* スマホ：開催情報カードの期日を左右センター配置にして、少し大きく */
+@media (max-width: 560px) {
+  .sale-cal__wide-card .sale-cal__wide-card-dates {
+    align-items: center;
+    width: 100%;
+    margin: 0 auto;
+    font-size: clamp(1.2rem, 6.2vw, 1.55rem);
+    text-align: center;
+  }
+
+  .sale-cal__wide-card .sale-cal__wide-card-start,
+  .sale-cal__wide-card .sale-cal__wide-card-end {
+    justify-content: center;
+    padding-left: 0;
+  }
+}
+
+/* スマホ：開催情報カード内の四隅の余白を増やす */
+@media (max-width: 560px) {
+  .sale-cal__wide-card {
+    padding: 2.1rem 1.75rem;
+  }
+}
+
+/* スマホ：ショップ詳細の OPEN NOW — リード文とカードの間を狭め、カード内の「セール名／期日／概要」の上下間隔をそろえる */
+@media (max-width: 560px) {
+  .sale-cal__sub-section .sale-cal__sub-head:has(+ .sale-cal__wide-list) {
+    margin-bottom: 0.75rem;
+  }
+
+  .sale-cal__sub-section .sale-cal__wide-card {
+    margin-top: 1.9rem;
+  }
+
+  .sale-cal__wide-card-body {
+    gap: 1.25rem;
+  }
+
+  .sale-cal__wide-card-top {
+    row-gap: 1.25rem;
+  }
+
+  .sale-cal__wide-card .sale-cal__wide-card-dates {
+    padding-top: 0;
+  }
+
+  .sale-cal__wide-card-summary {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* スマホ：ショップ詳細・セール詳細の H2 見出しの上の余白をすべて 4.5rem にそろえる（ゆったり） */
+@media (max-width: 900px) {
+  .sale-cal__sub-section,
+  .sale-cal__store-top,
+  .sale-view-sale .sale-cal__sale-intro,
+  .sale-cal__sub-photo {
+    margin-bottom: 4.5rem;
+  }
+}
+
+/* 外部リンク（アフィ・公式サイト）ボタンの共通デザイン：黒地＋ライムイエロー文字 */
+.sale-cal__button.sale-cal__button--external {
+  background: var(--sale-ink) !important;
+  border-color: var(--sale-ink) !important;
+  color: var(--sale-accent) !important;
+}
+
+/* セールカード下段：「詳しくはこちら」「公式サイトで確認する」を上下に並べる */
+.sale-cal__wide-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+.sale-cal__wide-card-actions .sale-cal__button--sm {
+  margin: 0;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+@media (max-width: 720px) {
+  .sale-cal__wide-card-bottom .sale-cal__wide-card-actions {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}
+
+/* セール詳細の最下部「[ショップ名]のセール情報は？」 */
+.sale-cal__store-about-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--sale-ink);
+}
+
+/*
+ * 「>」付きボタンの共通形：[ 文字（＋外部リンクアイコン）をセンター ／ 「>」を右端 ]
+ * 対象：共通CTA（.sale-cal__more-cta）と、セールカード内ボタン（--chevron）
+ */
+.sale-cal__button--chevron {
+  position: relative;
+  justify-content: center;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
+  text-align: center;
+}
+
+.sale-cal__button--chevron .sale-cal__more-cta-label {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.sale-cal__button--chevron .sale-cal__more-cta-chevron {
+  position: absolute;
+  right: 1.15rem;
+  top: 50%;
+  transform: translateY(calc(-50% - 0.12em));
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 外部リンク：文字のすぐ右（センター側）に外部リンクアイコン。色は文字色に追従 */
+.sale-cal__button--external .sale-cal__more-cta-label::after {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.45em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 5H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V14M14 4h6v6M20 4l-9 9' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 5H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V14M14 4h6v6M20 4l-9 9' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* 外部リンクボタンには「>」を付けない（アイコンで外部リンクと分かるため） */
+.sale-cal__button--external .sale-cal__more-cta-chevron {
+  display: none;
+}
+
+/* PC：ボタン内の文字を少し小さく */
+.sale-cal__more-cta .sale-cal__button {
+  font-size: 0.95rem;
+}
+
+.sale-cal__button--sm {
+  font-size: 0.88rem;
+}
+
+/* スマホ：ボタンの上下の余白を少し広く */
+@media (max-width: 560px) {
+  .sale-cal__more-cta .sale-cal__button {
+    padding-top: 1.3rem;
+    padding-bottom: 1.3rem;
+    font-size: 1.05rem;
+  }
+
+  .sale-cal__button--sm {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* UP COMING が「予定なし」のときのメッセージは濃いグレー（PC・スマホ共通。--sale-ink を白と混ぜて作る） */
+.sale-cal__sub-section--upcoming .sale-cal__rows--empty,
+.sale-cal__sub-section--upcoming .sale-cal__rows--empty p {
+  color: color-mix(in srgb, var(--sale-ink) 78%, #fff);
+}
+
+/* H2 下のリード文は通常の黒（--sale-ink）。PC・スマホ共通 */
+.sale-cal__sub-lead,
+.sale-view-sale .sale-cal__sub-lead {
+  color: var(--sale-ink);
+}
+
+/* 「※」で始まる注釈：折り返したとき 2 行目以降の左端が、※のすぐ右の文字に揃うようにぶら下げインデント */
+.sale-cal__sub-note {
+  padding-left: 1em;
+  text-indent: -1em;
+}
+
+/* ===== スマホのハンバーガーメニュー：幅を約50%にして、シンプルで他のページと揃ったデザインに ===== */
+.p-spMenu__inner {
+  width: 50vw;
+  min-width: 13rem;
+  max-width: 20rem;
+}
+
+.p-spMenu__inner::before {
+  background: var(--sale-bg-chrome) !important;
+  opacity: 1 !important;
+}
+
+.p-spMenu,
+.p-spMenu a {
+  color: var(--sale-ink-chrome);
+}
+
+/* 「MENU」見出しは出さない（項目だけでシンプルに） */
+.p-spMenu .c-widget__title.-spmenu {
+  display: none;
+}
+
+.p-spMenu .c-spnav > .menu-item > a {
+  display: block;
+  padding: 1.05rem 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--sale-ink-chrome) 14%, transparent);
+  font-family: var(--sale-font-en, inherit);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+
+.p-spMenu .c-spnav > .menu-item > a::before {
+  content: none;
+}
+
+.p-spMenu .c-spnav > .menu-item > a:hover {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.p-spMenu .c-spnav > .menu-item > a .ttl {
+  font-weight: inherit;
+}
+
+/* 補助項目（プライバシー・利用規約）は小さく、区切り線なし */
+.p-spMenu .c-spnav > .sale-spnav-sub > a {
+  padding: 0.55rem 0;
+  border-bottom: 0;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--sale-ink-chrome) 62%, #fff);
+}
+
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub) + .sale-spnav-sub {
+  margin-top: 1rem;
+}
+
+/* ハンバーガーメニュー：× ボタンはパネルの外（右上）に出す ／ フッターのページ項目は下部にまとめる */
+.p-spMenu .p-spMenu__closeBtn {
+  position: absolute;
+  z-index: 2;
+}
+
+.p-spMenu__inner {
+  overflow: visible;
+}
+
+.p-spMenu__body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding-top: 1.5rem;
+}
+
+.p-spMenu__nav,
+.p-spMenu .c-spnav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.p-spMenu .c-spnav > .sale-spnav-bottom {
+  margin-top: auto !important;
+}
+
+.p-spMenu .c-spnav > .sale-spnav-sub > a {
+  font-size: 0.78rem;
+}
+
+/* × ボタンは丸い黒地にして、後ろのヘッダーのロゴと重なっても見分けられるようにする */
+.p-spMenu__closeBtn .c-iconBtn {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0.5rem 0 0 0.25rem;
+  background: none;
+}
+
+/* × を太く（アイコンフォントの細い × を、3px の線 2 本に置き換え） */
+.p-spMenu__closeBtn .icon-close-thin::before {
+  content: "";
+  display: block;
+  margin: 0 auto;
+  font-size: 0;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1.5px), currentColor calc(50% - 1.5px), currentColor calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 1.5px), currentColor calc(50% - 1.5px), currentColor calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+
+/* ハンバーガーボタン：二本線・太め・短め（アイコンフォントの三本線を CSS の二本線に置き換え） */
+.l-header__menuBtn .icon-menu-thin::before,
+.l-fixHeader .icon-menu-thin::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 1.4rem;
+  height: 0.875rem;
+  border-top: 4px solid currentColor;
+  border-bottom: 4px solid currentColor;
+  font-size: 0;
+}
+
+/* 「該当なし」メッセージの色を、UP COMING と同じ濃いグレーに統一（OPEN NOW / PAST SALE など。PC・スマホ共通） */
+.sale-cal__sub-section .sale-cal__rows--empty,
+.sale-cal__sub-section .sale-cal__rows--empty p {
+  color: color-mix(in srgb, var(--sale-ink) 78%, #fff);
+}
+
+/*
+ * スマホ：OTHER SALE の配置
+ *   ショップ名（左）　　　　　＼あと○日／（右）
+ *   セール名（左）　　　　　　〜終了日（右）　>
+ */
+@media (max-width: 900px) {
+  .sale-cal__other-sale-link {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.15rem;
+    align-items: center;
+  }
+
+  .sale-cal__other-sale-main,
+  .sale-cal__other-sale-head,
+  .sale-cal__other-sale-meta {
+    display: contents;
+  }
+
+  .sale-cal__other-sale-store {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .sale-cal__other-sale-count-inline {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .sale-cal__other-sale-title--short {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .sale-cal__other-sale-date {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .sale-cal__other-sale-link .sale-cal__rows-chevron {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
+/* スマホ：OTHER SALE の右列（＼あと○日で終了／ と 終了日）を左右センター揃え */
+@media (max-width: 900px) {
+  .sale-cal__other-sale-count-inline,
+  .sale-cal__other-sale-date {
+    justify-self: center;
+    text-align: center;
+  }
+}
+
+/* スマホ：右カラム（本文の下に回り込む）の「セール開催中」は表示しない */
+@media (max-width: 900px) {
+  .sale-cal__side-block--active {
+    display: none;
+  }
+}
+
+/* セール詳細の「過去のセール履歴」：行の文字と「>」を内側に寄せる（「ほかのショップ〜」のリストと同じ左右余白） */
+.sale-view-sale .sale-cal__rows--lines .sale-cal__rows-link {
+  padding-left: 1.65rem;
+  padding-right: 1.65rem;
+}
+
+/* セール詳細の「過去のセール履歴」：行の上下余白を「ほかのショップ〜」のリストに合わせる */
+.sale-view-sale .sale-cal__rows--lines .sale-cal__rows-link {
+  padding-top: 1.65rem;
+  padding-bottom: 1.65rem;
+}
+
+@media (max-width: 900px) {
+  .sale-view-sale .sale-cal__rows--lines .sale-cal__rows-link {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .sale-view-sale .sale-cal__rows--lines .sale-cal__rows-link {
+    padding-top: 1.15rem;
+    padding-bottom: 1.15rem;
+  }
+}
+
+/* セール詳細の「過去のセール履歴」：スマホは左右の余白を少し狭くする */
+@media (max-width: 560px) {
+  .sale-view-sale .sale-cal__rows--lines .sale-cal__rows-link {
+    padding-left: 1.3rem;
+    padding-right: 1.3rem;
+  }
+}
+
+/* スマホ：SALE LIST・SHOPS の見出し直下リード文（sale-cal__page-lead）の下余白を狭める。
+   リード文の margin は親ヘッダーの margin-bottom と重なって効くため、ヘッダー側もそろえる */
+@media (max-width: 900px) {
+  .sale-cal__store-top:has(+ .sale-cal__list-layout) {
+    margin-bottom: 1.25rem;
+  }
+
+  .sale-cal__store-top:has(+ .sale-cal__list-layout) .sale-cal__page-lead {
+    margin-bottom: 0;
+  }
+}
+
+/* スマホ：検索エリアの下側（ショップ名／セール名以下）を折りたたみ。PC では常に表示 */
+.sale-cal__filter-toggle {
+  display: none;
+}
+
+.sale-cal__filter-fold {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (max-width: 900px) {
+  .sale-cal__list-filters {
+    gap: 1.25rem;
+  }
+
+  /* 「条件をクリア」（.sale-cal__text-link）と同じ見た目で、中央に表示 */
+  .sale-cal__filter-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sale-button);
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .sale-cal__filter-toggle-label {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  
+
+  /* 折りたたみ中は「条件をクリア」（と選択件数）を出さない */
+  .sale-cal__list-filters:not(.is-fold-open) .sale-cal__list-filter-actions {
+    display: none;
+  }
+
+  /* 折りたたみボタンはグレーのエリアの外側に置く */
+  .sale-cal__filter-toggle {
+    margin-top: 0.9rem;
+  }
+
+  .sale-cal__list-filter-count {
+    color: var(--sale-muted);
+    font-size: 0.78rem;
+  }
+
+  .sale-cal__filter-fold {
+    display: none;
+  }
+
+  .sale-cal__filter-fold.is-open {
+    display: grid;
+  }
+}
+
+/* スマホ：検索エリア内の文字を少し小さく（ボタン類・入力欄は据え置き） */
+@media (max-width: 900px) {
+  .sale-cal__list-filter-legend {
+    font-size: 0.76rem;
+  }
+
+  .sale-cal__list-filter-note {
+    font-size: 0.68rem;
+  }
+
+  .sale-cal__list-filter-option {
+    font-size: 0.82rem;
+  }
+
+  .sale-cal__list-filter-tag span {
+    font-size: 0.76rem;
+  }
+}
+
+/* スマホ：検索エリアのセレクトボックスの文字を小さく、上下の余白を詰める */
+@media (max-width: 900px) {
+  .sale-cal__list-filters select.sale-cal__list-filter-select {
+    min-height: 2.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* スマホ共通：セレクトボックス・入力欄の角丸を小さく（角ばらせる） */
+@media (max-width: 900px) {
+  .sale-cal__field input,
+  .sale-cal__field select,
+  .sale-cal__field textarea,
+  .sale-cal__search-input,
+  .sale-cal__list-filters select.sale-cal__list-filter-select {
+    border-radius: 6px;
+  }
+}
+
+/* スマホ：期間（日付）欄の右端のアイコンを、セレクトボックスと同じ矢印・位置・色にそろえる */
+@media (max-width: 900px) {
+  .sale-cal__list-filters input.sale-cal__search-input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    min-height: 2.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    padding-right: 2.5rem;
+    text-align: left;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2325272a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.1rem center;
+    background-size: 0.75rem auto;
+  }
+
+  /* 標準のカレンダーアイコンは隠し、欄全体のどこを押しても選択できるようにする */
+  .sale-cal__list-filters input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .sale-cal__list-filters input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
+/* スマホ：検索エリアのセレクト・入力欄・期間欄の高さをそろえる */
+@media (max-width: 900px) {
+  .sale-cal__list-filters .sale-cal__search-input,
+  .sale-cal__list-filters select.sale-cal__list-filter-select,
+  .sale-cal__list-filters input.sale-cal__search-input[type="date"] {
+    box-sizing: border-box;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.3;
+  }
+}
+
+/* スマホ：状態（開催中・開催予定・終了）は横1列に並べる */
+@media (max-width: 900px) {
+  .sale-cal__list-filter-options {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem 1.1rem;
+  }
+
+  .sale-cal__list-filter-options .sale-cal__list-filter-option {
+    align-items: center;
+    padding-right: 0;
+    white-space: nowrap;
+  }
+}
+
+/* スマホ：検索項目は「タイトル｜入力欄」を横に並べる（すべての項目）。タイトルは少し大きく */
+@media (max-width: 900px) {
+  .sale-cal__list-filters .sale-cal__list-filter-group {
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.5rem;
+    align-items: center;
+  }
+
+  /* float を付けると legend が通常の要素になり、グリッドの1列目に置ける */
+  .sale-cal__list-filters .sale-cal__list-filter-legend {
+    float: left;
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+
+  .sale-cal__list-filters .sale-cal__list-filter-group > :not(legend) {
+    grid-column: 2;
+  }
+
+  .sale-cal__list-filters .sale-cal__list-filter-note {
+    display: block;
+    margin: 0.1rem 0 0;
+  }
+
+  /* タグ・状態は、タイトルを上端にそろえる */
+  .sale-cal__list-filters .sale-cal__list-filter-group:has(.sale-cal__list-filter-tags),
+  .sale-cal__list-filters .sale-cal__list-filter-group:has(.sale-cal__list-filter-options) {
+    align-items: start;
+  }
+}
+
+/* SHOPS の行：
+   上下の余白は SALE LIST の行（sale-cal__result-bar-link）と同じ 1.35rem（PC・スマホ共通）。
+   左右の余白と「>」の位置は、セール詳細の「過去のセール履歴」のリストに合わせる（PC: 1.65rem／560px以下: 1.3rem）。
+   スマホ用の PAST SALE 行ルール（.sale-cal__sub-section .sale-cal__rows--lines …）に負けないよう詳細度を上げている */
+.sale-cal__sub-section .sale-cal__rows--lines.sale-cal__store-rows .sale-cal__store-rows-link {
+  padding: 1.35rem 1.65rem;
+}
+
+@media (max-width: 560px) {
+  .sale-cal__sub-section .sale-cal__rows--lines.sale-cal__store-rows .sale-cal__store-rows-link {
+    padding: 1.35rem 1.3rem;
+  }
+}
+
+/* スマホ：タグが3つ以上のときは、2つ目の後で改行（#タグ1 #タグ2 / #タグ3） */
+.sale-cal__store-rows-tag {
+  white-space: nowrap;
+}
+
+.sale-cal__store-rows-br {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .sale-cal__store-rows-br {
+    display: inline;
+  }
+}
+
+/* 本文の最下部とフッター上のセール帯（ticker）の間の余白を狭める（PC・スマホ共通） */
+.sale-cal-frame--2col.l-container,
+.sale-cal-frame--1col.l-container {
+  padding-bottom: 5rem;
+}
+
+/* 本文の最後のブロックの下余白（セクション間の余白）は、フレームの余白と二重にならないよう 0 */
+.sale-cal-frame--2col .sale-cal > :last-child,
+.sale-cal-frame--1col .sale-cal > :last-child,
+.sale-cal-frame--2col .sale-cal__sub-section:last-child,
+.sale-cal-frame--1col .sale-cal__sub-section:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .sale-cal-frame--2col.l-container,
+  .sale-cal-frame--1col.l-container {
+    padding-bottom: 4rem;
+  }
+}
+
+/* スマホのヘッダー：検索マークを太く（ハンバーガーの棒は上の「ハンバーガーボタン」のルールで太くしている） */
+/* 検索マーク（アイコンフォント）は文字の縁取りで太くする */
+.l-header .c-iconBtn__icon.icon-search,
+.l-fixHeader .c-iconBtn__icon.icon-search {
+  -webkit-text-stroke: 0.06em currentColor;
+}
+
+/* ハンバーガーメニュー：背景は薄いグレー。項目は「ページ名 ＞」を実線（横いっぱい）で上下に挟む。リスト全体を少し下げる */
+.p-spMenu__inner,
+.p-spMenu__inner::before,
+.p-spMenu__body,
+.p-spMenu__nav {
+  background: var(--sale-bg-chrome) !important;
+}
+
+.p-spMenu__body {
+  padding: 2.75rem 0 2rem;
+}
+
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub) > a,
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub) > a:hover {
+  position: relative;
+  padding: 1.05rem 2.5rem 1.05rem 1.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--sale-ink-chrome) 14%, transparent);
+}
+
+/* 先頭の項目の上にも実線 */
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub):first-child > a {
+  border-top: 1px solid color-mix(in srgb, var(--sale-ink-chrome) 14%, transparent);
+}
+
+/* 「＞」は右側に固定 */
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub) > a::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1.35rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* 補助項目（INFO・CONTACT など）は、左右の余白だけ合わせる */
+.p-spMenu .c-spnav > .sale-spnav-sub > a,
+.p-spMenu .c-spnav > .sale-spnav-sub > a:hover {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* ハンバーガーメニュー：項目の文字を少し大きく、上下の余白を少し広く */
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub) > a,
+.p-spMenu .c-spnav > .menu-item:not(.sale-spnav-sub) > a:hover {
+  padding-top: 1.35rem;
+  padding-bottom: 1.35rem;
+  font-size: 1.05rem;
+}
+
+/* ハンバーガーメニュー：× ボタンはメニューの中（左上）に、黒で表示する */
+.p-spMenu .p-spMenu__closeBtn {
+  left: 0.5rem !important;
+  right: auto !important;
+}
+
+/* ハンバーガーメニューの × ボタン：もう少し小さく、少し下へ */
+.p-spMenu__closeBtn .icon-close-thin::before {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.p-spMenu .p-spMenu__closeBtn {
+  top: 0.5rem;
+}
+
+/* ハンバーガーメニューの × ボタンの色：グレー（補助項目と同じ文字のグレー） */
+.p-spMenu__closeBtn .c-iconBtn,
+.p-spMenu__closeBtn .c-iconBtn__icon {
+  color: color-mix(in srgb, var(--sale-ink-chrome) 62%, #fff);
+}
+
+/* トップの INFO 箱・検索フォーム・UP COMING 行：角丸 8px（PC／スマホ共通。上のスマホ用指定より後に置く） */
+.sale-cal__home-info-box,
+.sale-cal__home-search-input,
+.sale-cal__home-search-form .sale-cal__button--muted,
+.sale-cal__rows--line.sale-cal__rows--surface-white {
+  border-radius: 8px;
+}
+
+/* 共通CTAボタン：ラベルは1行（溢れたら JS が文字を縮小する）。ボタンは親の幅を超えない */
+.sale-cal__more-cta .sale-cal__button {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.sale-cal__more-cta .sale-cal__more-cta-label {
+  white-space: nowrap;
+}
+
+/* スマホ：右カラム（本文の下）を左カラムと地続きにする。上の横線・枠を無くし、見出し＝セール詳細の H2（斜体なし）、文字＝本文サイズ */
+@media (max-width: 900px) {
+  .sale-cal-frame--2col > .l-sidebar,
+  .sale-cal-frame--2col > aside {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .sale-cal__side-block--boxed {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sale-cal__side-block--boxed .sale-cal__side-title.sale-cal__sub-title {
+    position: static;
+    transform: none;
+    display: flex;
+    margin: 0 0 2.75rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--sale-ink);
+    --sale-sub-arrow-w: clamp(1.05rem, 1.8vw, 1.3rem);
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    white-space: normal;
+  }
+
+  .sale-cal__side-block--boxed .sale-cal__side-title.sale-cal__sub-title::before {
+    content: "";
+  }
+
+  .sale-cal__side-ranked a {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .sale-cal__side-block--boxed .sale-cal__side-title.sale-cal__sub-title {
+    font-size: 1.1rem;
+  }
+}
+
+/* 1カラムのページ（SHOPS / SALE LIST / ABOUT など）は枠に .l-content が付き、SWELL 既定の下マージン（6em）が余分に入る。
+   セール帯までの余白を、2カラムのページ（セール詳細など）と同じにそろえる */
+.sale-cal-frame--1col.l-content {
+  margin-bottom: 0;
+}
+
+/* スマホ：右カラムに見せるものが無いページ（問い合わせなど）は、空の右カラムぶんの余白（行間）を出さない */
+@media (max-width: 900px) {
+  .sale-cal-frame--2col > aside.l-sidebar:not(:has(.sale-cal__side-block--boxed)) {
+    display: none;
+  }
+}
+
+/* スマホ：セールカード（セール詳細・ショップ詳細共通）
+ * セール名と状態語の行間を広げ、概要文は中央揃え。左の縦線は文の上へ（横線に）移す */
+@media (max-width: 720px) {
+  .sale-cal__wide-card-state {
+    display: inline-block;
+    margin-top: 0.6rem;
+  }
+
+  .sale-cal__wide-card-summary {
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .sale-cal__wide-card-summary::before {
+    position: static;
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    margin: 0 auto 0.75rem;
+  }
+}
+
+/* スマホ：期間 ⇔ 区切り線 ⇔ 概要文 の余白を同じ広さにする */
+@media (max-width: 720px) {
+  .sale-cal__wide-card-body {
+    gap: 1.75rem;
+  }
+
+  .sale-cal__wide-card-summary::before {
+    margin-bottom: 1.75rem;
+  }
+}
+
+/* スマホ：セールカードの吹き出しを少し大きく（文字も大きく） */
+@media (max-width: 720px) {
+  .sale-cal__wide-card .sale-cal__bubble {
+    top: -3.8rem;
+    width: 5.9rem;
+    padding: 0.15rem 0.35rem 0.55rem;
+    font-size: 0.7rem;
+  }
+
+  .sale-cal__wide-card .sale-cal__bubble-line--em {
+    font-size: 1.1rem;
+  }
+}
+
+/* スマホ：背景ありのボタンの文字を少し小さく（約1px小さく。ゴーストボタンは対象外） */
+@media (max-width: 720px) {
+  .sale-cal__button:not(.sale-cal__button--ghost) {
+    font-size: 0.975rem;
+  }
+
+  .sale-cal__button.sale-cal__button--sm,
+  .sale-cal__home-search-form .sale-cal__button--muted {
+    font-size: 0.885rem;
+  }
+
+  .sale-cal__form button.sale-cal__button {
+    font-size: 0.92rem;
+  }
+}
+
+/* ABOUT の H1：トップのメインビジュアルのタイトル（.p-mainVisual__slideTitle）と同じデザイン。色はアクセントカラー */
+.sale-cal__about-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  margin-bottom: 4.5rem;
+  text-align: center;
+}
+
+.sale-cal__about-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--sale-font-en);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  color: var(--sale-accent);
+}
+
+/* ページ末尾の見出し（H2）。H1 と同じデザインのまま、H2 の装飾だけ消す */
+.sale-cal__about-title--section {
+  /* 上の余白（直前の .sale-cal__sub-section の下余白 6rem）と同じにする */
+  margin: 0 0 6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+
+.sale-cal__about-title--section::before,
+.sale-cal__about-title--section::after {
+  content: none;
+}
+
+@media (max-width: 900px) {
+  .sale-cal__about-title {
+    font-size: clamp(2.4rem, 11vw, 3.2rem);
+  }
+}
+
+@media (max-width: 720px) {
+  /* スマホは .sale-cal__sub-section の下余白（3.5rem）に合わせる */
+  .sale-cal__about-title--section {
+    margin-bottom: 3.5rem;
+  }
+
+  .sale-cal__about-top {
+    margin-bottom: 3rem;
+  }
+}
+
+@media (max-width: 560px) {
+  /* 560px 以下は .sale-cal__sub-section の下余白が 3rem */
+  .sale-cal__about-title--section {
+    margin-bottom: 3rem;
+  }
+}
+
+/* 固定ページ本文（ABOUT）：段落・リスト・ボタン列 */
+.sale-cal__page-body {
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--sale-ink);
+}
+
+.sale-cal__page-body p {
+  margin: 0 0 1.25rem;
+}
+
+.sale-cal__page-body .sale-cal__page-quote {
+  font-style: italic;
+  color: var(--sale-muted);
+}
+
+/* WHAT WE LIST：掲載する／しないの2枚カード（✓ / ✕） */
+.sale-cal__list-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 2.5rem 0 0;
+}
+
+.sale-cal__list-card {
+  padding: 2rem 1.5rem 1rem;
+  border: 1px solid var(--sale-line);
+  border-radius: var(--sale-radius);
+  background: var(--sale-bg);
+}
+
+.sale-cal__list-card--no {
+  background: var(--sale-bg-alt);
+}
+
+.sale-cal__list-card .sale-cal__sale-h3 {
+  margin: 0.5rem 0 1.75rem;
+  padding: 0;
+  border-left: 0;
+  text-align: center;
+}
+
+.sale-cal__page-body .sale-cal__check-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sale-cal__page-body .sale-cal__check-list li {
+  position: relative;
+  margin: 0 0 0.9rem;
+  padding-left: 1.75rem;
+  list-style: none;
+}
+
+.sale-cal__check-list li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 800;
+}
+
+.sale-cal__list-card--yes .sale-cal__check-list li::before {
+  content: "\2713";
+  color: var(--sale-accent);
+}
+
+.sale-cal__list-card--no .sale-cal__check-list li::before {
+  content: "\2715";
+  color: var(--sale-note);
+}
+
+@media (max-width: 720px) {
+  .sale-cal__list-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .sale-cal__list-card {
+    padding: 2.5rem 1.75rem 1.75rem;
+  }
+}
+
+.sale-cal__page-body ul {
+  margin: 0 0 1.25rem;
+  padding-left: 1.2rem;
+  list-style: disc outside;
+}
+
+.sale-cal__page-body li {
+  list-style: inherit;
+  margin: 0 0 0.35rem;
+}
+
+.sale-cal__page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 3.25rem;
+}
+
+.sale-cal__page-actions .sale-cal__more-cta {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .sale-cal__page-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sale-cal__page-actions .sale-cal__more-cta,
+  .sale-cal__page-actions .sale-cal__more-cta .sale-cal__button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* 注記コーナー（セール詳細・ショップ詳細の左カラム最下部）：薄いグレー背景・グレー文字・小さい文字 */
+.sale-cal__notes-box {
+  margin: 0;
+  padding: 1.5rem 1.75rem;
+  border-radius: var(--sale-radius);
+  background: var(--sale-bg-alt);
+  color: var(--sale-muted);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+.sale-cal__notes-box p {
+  margin: 0;
+  /* 先頭の「※」を出して、2行目以降は本文の頭にそろえる（ぶら下がり） */
+  padding-left: 1em;
+  text-indent: -1em;
+}
+
+.sale-cal__notes-box a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .sale-cal__notes-box {
+    padding: 1.25rem 1.25rem;
+  }
+}
