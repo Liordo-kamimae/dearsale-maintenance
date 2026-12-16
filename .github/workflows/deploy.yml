@@ -1,8 +1,7 @@
 name: build-and-deploy
 
 on:
-  schedule:
-    - cron: "23 * * * *" # 毎時23分（UTC。GitHub の都合で数分〜数十分遅れることがある）
+  # 毎時更新は Cloudflare Worker（static-site/cron-worker）が workflow_dispatch で起動する
   workflow_dispatch:
   push:
     branches: [main]
