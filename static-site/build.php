@@ -37,6 +37,7 @@ copy(THEME_DIR . '/style.css', $out . '/wp-content/themes/swell_child/style.css'
 copy(__DIR__ . '/static-search.js', $out . '/wp-content/themes/swell_child/static-search.js');
 copy(__DIR__ . '/static-base.css', $out . '/wp-content/themes/swell_child/static-base.css');
 copy(__DIR__ . '/static/parallax.jpg', $out . '/wp-content/themes/swell_child/assets/parallax.jpg');
+foreach (glob(__DIR__ . '/static/*.txt') as $txt) copy($txt, $out . '/' . basename($txt)); // IndexNow のキーファイルなど、ルートに置く .txt
 if (file_exists(__DIR__ . '/static/favicon.png')) copy(__DIR__ . '/static/favicon.png', $out . '/favicon.png');
 touch($out . '/.nojekyll');
 file_put_contents($out . '/CNAME', "dearsale.com\n");
