@@ -2,7 +2,7 @@ name: build-and-deploy
 
 on:
   schedule:
-    - cron: "7 * * * *" # 毎時7分（UTC。GitHub の都合で数分〜数十分遅れることがある）
+    - cron: "23 * * * *" # 毎時23分（UTC。GitHub の都合で数分〜数十分遅れることがある）
   workflow_dispatch:
   push:
     branches: [main]
