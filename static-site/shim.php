@@ -1,6 +1,7 @@
 <?php
 // WordPress 最小代用品。子テーマ(swell_child)をそのまま静的HTML出力に使うためのもの。
 define('ABSPATH', __DIR__ . '/');
+date_default_timezone_set('UTC'); // WordPress と同じく PHP の既定は UTC（日本時間は wp_date 等で扱う）
 foreach (['MINUTE_IN_SECONDS'=>60,'HOUR_IN_SECONDS'=>3600,'DAY_IN_SECONDS'=>86400,'WEEK_IN_SECONDS'=>604800] as $k=>$v) define($k,$v);
 define('THEME_DIR', realpath(__DIR__ . '/../wordpress/themes/swell_child'));
 $GLOBALS['__hooks'] = [];
@@ -203,19 +204,41 @@ function get_canonical_url() {
     return apply_filters('get_canonical_url', home_url($GLOBALS['__ctx']['path'] ?? '/'));
 }
 function wp_robots() {
-    $r = apply_filters('wp_robots', []);
-    $on = array_keys(array_filter($r));
-    if ($on) echo '<meta name="robots" content="' . esc_attr(implode(', ', $on)) . '" />' . "\n";
+    // WordPress 本体と同じく max-image-preview:large を既定で出す。404 は noindex
+    $r = ['max-image-preview' => 'large'];
+    if (is_404()) $r = ['noindex' => true, 'follow' => true];
+    $r = apply_filters('wp_robots', $r);
+    $out = [];
+    foreach ($r as $k => $v) { if ($v === true) $out[] = $k; elseif (is_string($v) && $v !== '') $out[] = $k . ':' . $v; }
+    if ($out) echo '<meta name="robots" content="' . esc_attr(implode(', ', $out)) . '" />' . "\n";
 }
 function get_header() { include __DIR__ . '/header.php'; }
 function get_footer() { include __DIR__ . '/footer.php'; }
 function get_sidebar() { require THEME_DIR . '/sidebar.php'; }
 function wp_head() {
     echo '<title>' . esc_html(wp_get_document_title()) . "</title>\n";
-    $c = get_canonical_url();
-    echo '<link rel="canonical" href="' . esc_url($c) . '" />' . "\n";
+    if (!is_404() && !is_post_type_archive('info')) { // info 一覧の canonical は seo.php 側が出す
+        echo '<link rel="canonical" href="' . esc_url(get_canonical_url()) . '" />' . "\n";
+    }
     wp_robots();
     do_action('wp_head');
+    // SWELL が出していた構造化データ（Organization / WebSite / WebPage）の代わり。テーマ側の swell_json_ld フィルタもそのまま通す
+    $url = is_404() ? home_url('/') : get_canonical_url();
+    $lds = [
+        'Organization' => ['@type' => 'Organization', '@id' => home_url('/#organization'), 'name' => 'DEAR SALE.', 'url' => home_url('/'),
+            'logo' => ['@type' => 'ImageObject', 'url' => get_stylesheet_directory_uri() . '/assets/ogp.jpg']],
+        'WebSite' => ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'DEAR SALE.', 'inLanguage' => 'ja',
+            'publisher' => ['@id' => home_url('/#organization')],
+            'potentialAction' => ['@type' => 'SearchAction', 'target' => home_url('/sale-list/') . '?q={search_term_string}', 'query-input' => 'required name=search_term_string']],
+        'WebPage' => ['@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => wp_get_document_title(), 'inLanguage' => 'ja',
+            'isPartOf' => ['@id' => home_url('/#website')], 'publisher' => ['@id' => home_url('/#organization')]],
+    ];
+    $lds = apply_filters('swell_json_ld', $lds);
+    if (is_array($lds) && $lds) {
+        $graph = [];
+        foreach ($lds as $ld) { if (is_array($ld) && $ld) $graph[] = $ld; }
+        echo '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n";
+    }
 }
 function wp_footer() { do_action('wp_footer'); }
 function wp_body_open() { do_action('wp_body_open'); }

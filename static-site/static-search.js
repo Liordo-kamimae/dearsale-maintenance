@@ -18,14 +18,20 @@
   var params = new URLSearchParams(location.search);
   q = (params.get('q') || '').trim();
 
-  function setField(name, v) { var el = form.elements[name]; if (el && !el.length && v != null) el.value = v; }
+  function setField(name, v) { var el = form.elements[name]; if (el && el.nodeType === 1 && v != null) el.value = v; }
   // URL → フォーム
   ['sale_cat', 'store', 'title', 'from', 'to', 'shop_q'].forEach(function (n) { if (params.has(n)) setField(n, params.get(n)); });
   if (params.has('cat') && !params.has('sale_cat')) setField('sale_cat', params.get('cat'));
-  var tagsIn = params.getAll('sale_tag[]').concat(params.getAll('sale_tag'));
+  // state[] / state[0] / state のどれでも読む（サイト内リンクは state[0]=ended の形）
+  function multi(base) {
+    var out = [];
+    params.forEach(function (v, k) { if (k === base || k.replace(/\[\d*\]$/, '') === base) out.push(v); });
+    return out;
+  }
+  var tagsIn = multi('sale_tag');
   form.querySelectorAll('input[name="sale_tag[]"]').forEach(function (e) { e.checked = tagsIn.indexOf(e.value) >= 0; });
   if (!isShops) {
-    var st = params.getAll('state[]').concat(params.getAll('state'));
+    var st = multi('state');
     if (!st.length) st = params.has('sf') ? ['active', 'upcoming', 'ended'] : ['active', 'upcoming'];
     form.querySelectorAll('input[name="state[]"]').forEach(function (e) { e.checked = st.indexOf(e.value) >= 0; });
   }
@@ -96,8 +102,16 @@
     ['sale_cat', 'store', 'title', 'from', 'to', 'shop_q'].forEach(function (nm) { var v = val(nm); if (v && !(nm === 'sale_cat' && v === 'all')) sp.set(nm, v); });
     checkedVals('sale_tag[]').forEach(function (v) { sp.append('sale_tag[]', v); });
     if (!isShops) { sp.set('sf', '1'); checkedVals('state[]').forEach(function (v) { sp.append('state[]', v); }); }
+    if (!isShops) {
+      // 既定（開催中＋開催予定のみ・ほかの条件なし）なら URL に条件を付けない
+      var only = sp.toString() === 'sf=1&' + encodeURIComponent('state[]') + '=active&' + encodeURIComponent('state[]') + '=upcoming';
+      if (only) sp = new URLSearchParams();
+    }
     var qs = sp.toString();
-    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}
+    var next = location.pathname + (qs ? '?' + qs : '');
+    if (next !== location.pathname + location.search) {
+      try { history.replaceState(null, '', next); } catch (e) {}
+    }
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); apply(); }, true);

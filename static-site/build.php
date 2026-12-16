@@ -9,7 +9,8 @@ error_reporting(E_ALL & ~E_WARNING);
 require THEME_DIR . '/functions.php';
 error_reporting(E_ALL);
 
-function rrmdir($d) { if (!is_dir($d)) return; foreach (scandir($d) as $f) { if ($f === '.' || $f === '..' || $f === '.git' || $f === 'CNAME') continue; $p = "$d/$f"; is_dir($p) ? (rrmdir($p) || @rmdir($p)) : unlink($p); } return true; }
+// 出力先の中身を空にする（.git は残す）
+function rrmdir($d, $top = true) { if (!is_dir($d)) return; foreach (scandir($d) as $f) { if ($f === '.' || $f === '..' || ($top && $f === '.git')) continue; $p = "$d/$f"; if (is_dir($p) && !is_link($p)) { rrmdir($p, false); rmdir($p); } else unlink($p); } }
 function rcopy($s, $d) { @mkdir($d, 0777, true); foreach (scandir($s) as $f) { if ($f === '.' || $f === '..' || $f === '.DS_Store') continue; is_dir("$s/$f") ? rcopy("$s/$f", "$d/$f") : copy("$s/$f", "$d/$f"); } }
 
 function render(string $path, array $ctx, array $qv, callable $body): string {
@@ -131,12 +132,19 @@ foreach ($stores as $s) {
 $camps = sale_fetch_campaigns(null);
 if (is_wp_error($camps)) { fwrite(STDERR, 'campaigns: ' . $camps->get_error_message() . "\n"); exit(1); }
 $n = 0;
-foreach (sale_filter_public_campaigns($camps) as $c) {
+// サイトマップ用: シリーズごとの最新開始日（seo.php の Sale_Sitemap_Provider と同じ判定）
+$latest = [];
+foreach ($camps as $c) { $k = sale_detail_series_key($c); $latest[$k] = max($latest[$k] ?? 0, sale_detail_ts($c)); }
+$seen_sale = [];
+foreach ($camps as $c) {
     $slug = (string) ($c['public_slug'] ?? '');
+    if ($slug === '' || isset($seen_sale[$slug])) continue;
+    $seen_sale[$slug] = true;
     if ($slug === '') continue;
     $path = '/sales/' . rawurlencode($slug) . '/';
     write($out, $path, render($path, ['page' => 'sale-list', 'title' => $c['title']], ['sale_view' => 'sale', 'sale_public_slug' => $slug], function () use ($T) { require $T . 'sale.php'; }));
-    $pages[$path] = $c['updated_at'] ?? null;
+    $is_latest = sale_detail_ts($c) >= ($latest[sale_detail_series_key($c)] ?? 0);
+    if (!sale_detail_is_thin($c, $is_latest)) $pages[$path] = $c['updated_at'] ?? null; // 薄いページ（noindex）はサイトマップに載せない
     $n++;
 }
 
@@ -151,5 +159,9 @@ foreach ($pages as $p => $lm) {
     $sm .= '<url><loc>' . htmlspecialchars(home_url($p)) . '</loc>' . ($lm ? '<lastmod>' . substr($lm, 0, 10) . '</lastmod>' : '') . "</url>\n";
 }
 file_put_contents($out . '/sitemap.xml', $sm . "</urlset>\n");
+// WordPress のサイトマップ URL（Search Console 登録済みの可能性）にも同じものを置く
+file_put_contents($out . '/wp-sitemap.xml', $sm . "</urlset>\n");
 file_put_contents($out . '/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: " . home_url('/sitemap.xml') . "\n");
+// AdSense の ads.txt（WordPress 側と同じ運営者 ID）
+if (defined('SALE_ADSENSE_CLIENT_ID')) file_put_contents($out . '/ads.txt', 'google.com, ' . preg_replace('/^ca-/', '', SALE_ADSENSE_CLIENT_ID) . ", DIRECT, f08c47fec0942fa0\n");
 echo count($pages), " pages ($n sales, " . count($stores) . " shops)\n";
