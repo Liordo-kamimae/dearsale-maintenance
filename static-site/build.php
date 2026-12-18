@@ -189,7 +189,7 @@ foreach ($pages as $p => $lm) {
 file_put_contents($out . '/sitemap.xml', $sm . "</urlset>\n");
 // WordPress のサイトマップ URL（Search Console 登録済みの可能性）にも同じものを置く
 file_put_contents($out . '/wp-sitemap.xml', $sm . "</urlset>\n");
-file_put_contents($out . '/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: " . home_url('/sitemap.xml') . "\n");
+file_put_contents($out . '/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: " . home_url('/wp-sitemap.xml') . "\n");
 // AdSense の ads.txt（WordPress 側と同じ運営者 ID）
 if (defined('SALE_ADSENSE_CLIENT_ID')) file_put_contents($out . '/ads.txt', 'google.com, ' . preg_replace('/^ca-/', '', SALE_ADSENSE_CLIENT_ID) . ", DIRECT, f08c47fec0942fa0\n");
 echo count($pages), " pages ($n sales, " . count($stores) . " shops)\n";

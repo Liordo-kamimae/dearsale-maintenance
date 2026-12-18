@@ -313,14 +313,34 @@ add_action('init', function () {
                     $urls[] = $entry;
                 }
 
+                // 一覧系ページの lastmod 用に、配下ページの最新更新時刻（ts と元の文字列）を集める
+                $max_shop = 0;
+                $max_sale = 0;
+
                 if (function_exists('sale_fetch_stores')) {
                     $stores = sale_fetch_stores(null);
                     if (is_array($stores)) {
+                        // ショップ一覧の取得結果には updated_at が含まれないため、lastmod 用に別途取得する
+                        $store_upd = [];
+                        if (function_exists('sale_supabase_get')) {
+                            $su = sale_supabase_get('stores', ['select' => 'slug,updated_at', 'is_active' => 'eq.true']);
+                            if (is_array($su)) {
+                                foreach ($su as $r) {
+                                    $store_upd[(string) ($r['slug'] ?? '')] = (string) ($r['updated_at'] ?? '');
+                                }
+                            }
+                        }
                         foreach ($stores as $store) {
                             if (empty($store['slug'])) {
                                 continue;
                             }
-                            $urls[] = ['loc' => home_url('/shops/' . rawurlencode((string) $store['slug']) . '/')];
+                            $entry = ['loc' => home_url('/shops/' . rawurlencode((string) $store['slug']) . '/')];
+                            $mod = sale_detail_dt((string) ($store['updated_at'] ?? $store_upd[(string) $store['slug']] ?? ''));
+                            if ($mod) {
+                                $entry['lastmod'] = $mod->format('c');
+                                $max_shop = max($max_shop, $mod->getTimestamp());
+                            }
+                            $urls[] = $entry;
                         }
                     }
                 }
@@ -334,6 +354,14 @@ add_action('init', function () {
                             $k = sale_detail_series_key($c);
                             $latest[$k] = max($latest[$k] ?? 0, sale_detail_ts($c));
                         }
+                        // 同一の updated_at が大量のセールに入っている値は一括更新の跡で、実際の更新日ではないので lastmod に使わない
+                        $upd_count = [];
+                        foreach ($campaigns as $c) {
+                            $u = (string) ($c['updated_at'] ?? '');
+                            if ($u !== '') {
+                                $upd_count[$u] = ($upd_count[$u] ?? 0) + 1;
+                            }
+                        }
                         foreach ($campaigns as $c) {
                             if (empty($c['public_slug'])) {
                                 continue;
@@ -344,11 +372,29 @@ add_action('init', function () {
                             }
                             $entry = ['loc' => home_url('/sales/' . rawurlencode((string) $c['public_slug']) . '/')];
                             $mod = sale_detail_dt((string) ($c['updated_at'] ?? ''));
-                            if ($mod) {
+                            if ($mod && ($upd_count[(string) ($c['updated_at'] ?? '')] ?? 0) < 20) {
                                 $entry['lastmod'] = $mod->format('c');
+                                $max_sale = max($max_sale, $mod->getTimestamp());
                             }
                             $urls[] = $entry;
                         }
+                    }
+                }
+
+                // 一覧系ページ（トップ・セール一覧・ショップ一覧・お知らせ一覧）は配下ページの最新更新に合わせる
+                $max_info = 0;
+                foreach ($infos as $info) {
+                    $max_info = max($max_info, (int) get_post_modified_time('U', true, $info));
+                }
+                $list_mod = [
+                    home_url('/') => $max_sale,
+                    home_url('/sale-list/') => $max_sale,
+                    home_url('/shops/') => $max_shop,
+                    home_url('/info/') => $max_info,
+                ];
+                foreach ($urls as $i => $entry) {
+                    if (!isset($entry['lastmod']) && !empty($list_mod[$entry['loc']])) {
+                        $urls[$i]['lastmod'] = gmdate('c', (int) $list_mod[$entry['loc']]);
                     }
                 }
 
