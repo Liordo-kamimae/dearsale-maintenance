@@ -123,8 +123,13 @@ foreach (__info_posts() as $ip) {
 // ショップ
 $stores = sale_fetch_stores(null);
 if (is_wp_error($stores)) { fwrite(STDERR, 'stores: ' . $stores->get_error_message() . "\n"); exit(1); }
+// ショップ一覧の取得には updated_at が含まれないため、サイトマップの lastmod 用に別途取得する
+$store_upd = [];
+$su = sale_supabase_get('stores', ['select' => 'slug,updated_at', 'is_active' => 'eq.true']);
+if (!is_wp_error($su)) foreach ($su as $r) { $store_upd[(string) $r['slug']] = $r['updated_at'] ?? null; }
 foreach ($stores as $s) {
     $slug = (string) $s['slug'];
+    $s['updated_at'] = $s['updated_at'] ?? ($store_upd[$slug] ?? null);
     $path = '/shops/' . rawurlencode($slug) . '/';
     write($out, $path, render($path, ['page' => 'shops', 'title' => $s['name']], ['sale_view' => 'store', 'sale_store_slug' => $slug], function () use ($T) { require $T . 'store.php'; }));
     $pages[$path] = $s['updated_at'] ?? null;
@@ -136,6 +141,10 @@ $n = 0;
 // サイトマップ用: シリーズごとの最新開始日（seo.php の Sale_Sitemap_Provider と同じ判定）
 $latest = [];
 foreach ($camps as $c) { $k = sale_detail_series_key($c); $latest[$k] = max($latest[$k] ?? 0, sale_detail_ts($c)); }
+// 一括更新（同一の updated_at が大量のセールに入っている）の値は、実際の更新日ではないので lastmod に使わない
+$upd_count = [];
+foreach ($camps as $c) { $u = (string) ($c['updated_at'] ?? ''); if ($u !== '') $upd_count[$u] = ($upd_count[$u] ?? 0) + 1; }
+$BULK_MIN = 20;
 $seen_sale = [];
 foreach ($camps as $c) {
     $slug = (string) ($c['public_slug'] ?? '');
@@ -145,7 +154,7 @@ foreach ($camps as $c) {
     $path = '/sales/' . rawurlencode($slug) . '/';
     write($out, $path, render($path, ['page' => 'sale-list', 'title' => $c['title']], ['sale_view' => 'sale', 'sale_public_slug' => $slug], function () use ($T) { require $T . 'sale.php'; }));
     $is_latest = sale_detail_ts($c) >= ($latest[sale_detail_series_key($c)] ?? 0);
-    if (!sale_detail_is_thin($c, $is_latest)) $pages[$path] = $c['updated_at'] ?? null; // 薄いページ（noindex）はサイトマップに載せない
+    if (!sale_detail_is_thin($c, $is_latest)) $pages[$path] = (($upd_count[(string) ($c['updated_at'] ?? '')] ?? 0) >= $BULK_MIN) ? null : ($c['updated_at'] ?? null); // 薄いページ（noindex）はサイトマップに載せない
     $n++;
 }
 
@@ -156,8 +165,26 @@ file_put_contents($out . '/404.html', render('/404/', ['status' => 404, 'title' 
 
 // sitemap / robots
 $sm = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+// lastmod は W3C Datetime（時刻つき）で出す。日付だけ・時刻なしの値は日付のまま。
+$lm_fmt = function ($v) {
+    if (!$v) return '';
+    $t = strtotime((string) $v);
+    if ($t === false) return '';
+    return strlen((string) $v) > 10 ? gmdate('Y-m-d\\TH:i:s\\Z', $t) : gmdate('Y-m-d', $t);
+};
+// 一覧系ページ（トップ・セール一覧・ショップ一覧・お知らせ一覧）は中身の最新更新に合わせる
+$lm_ts = function ($prefix) use ($pages, $lm_fmt) {
+    $max = 0; $raw = '';
+    foreach ($pages as $p => $lm) { if ($lm && strpos($p, $prefix) === 0 && (int) strtotime((string) $lm) >= $max) { $max = (int) strtotime((string) $lm); $raw = (string) $lm; } }
+    return $raw;
+};
+$pages['/sale-list/'] = $lm_ts('/sales/') ?: null;
+$pages['/shops/'] = $lm_ts('/shops/') ?: null;
+$pages['/info/'] = $lm_ts('/info/') ?: null;
+$pages['/'] = $lm_ts('/sales/') ?: null;
 foreach ($pages as $p => $lm) {
-    $sm .= '<url><loc>' . htmlspecialchars(home_url($p)) . '</loc>' . ($lm ? '<lastmod>' . substr($lm, 0, 10) . '</lastmod>' : '') . "</url>\n";
+    $f = $lm_fmt($lm);
+    $sm .= '<url><loc>' . htmlspecialchars(home_url($p)) . '</loc>' . ($f ? '<lastmod>' . $f . '</lastmod>' : '') . "</url>\n";
 }
 file_put_contents($out . '/sitemap.xml', $sm . "</urlset>\n");
 // WordPress のサイトマップ URL（Search Console 登録済みの可能性）にも同じものを置く
